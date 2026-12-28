@@ -10,6 +10,8 @@ import {
   finish,
   nextSection,
   remaining,
+  advanceClock,
+  retakeMock,
   progress,
   initial,
   stats,
@@ -40,7 +42,11 @@ test('Every listed paper has full length and scores correctly with all correct o
     assert.equal(
       a.ids.length,
       paper.tier2
-        ? 150
+        ? paper.format
+          ? paper.format === 'english'
+            ? 200
+            : 100
+          : 150
         : paper.exam === 'SSC CPO' && !paper.external
           ? 200
           : Object.values(exams[paper.exam].counts).reduce((a, b) => a + b),
@@ -87,7 +93,7 @@ test('CGL timer boundaries, early section switch, negative marks and attempted-o
   const r = finish(b, 310000)
   assert.deepEqual([r.right, r.wrong, r.skipped, r.score, r.accuracy, r.started], [1, 1, 98, 1.5, 50, 0])
   const past = begin(makeMock('SSC CGL', { kind: 'paper', pid: 'T0' }), 0)
-  assert.equal(remaining(past, 0), 3600)
+  assert.equal(remaining(past, 0), 900)
 })
 test('MTS charges one mark for a wrong answer in session II only', () => {
   const a = begin(makeMock('SSC MTS'))
@@ -155,13 +161,20 @@ test('All numbered sets contain exactly 25 distinct questions and do not repeat 
     if (exam === 'SSC CGL') assert.deepEqual([chapters, sectionals], [177, 18])
   }
 })
-test('CGL Tier I shifts have distinct sources and four complete sections each', () => {
+test('CGL Tier I shifts have distinct source references and four complete sections each', () => {
   const papersList = Object.values(papers).filter(
     (p) => p.full && p.exam === 'SSC CGL' && !p.tier2 && !p.similar,
   )
-  assert.equal(papersList.length, 81)
+  assert.equal(papersList.length, 118)
   assert.equal(new Set(papersList.map((p) => p.title)).size, papersList.length)
-  assert.equal(new Set(papersList.map((p) => p.source)).size, papersList.length)
+  assert.equal(
+    new Set(
+      papersList.map((p) =>
+        p.sourcePages ? [p.source, p.title.split(' · ')[0], p.sourcePages].join('/') : p.source,
+      ),
+    ).size,
+    papersList.length,
+  )
   for (const p of papersList) {
     assert.match(p.source, /^https:\/\//)
     for (const s of ['q', 'r', 'e', 'g'])
@@ -201,8 +214,10 @@ test('Archived full papers have complete payloads, matching keys and valid local
   for (const [pid, p] of imported) {
     const rows = JSON.parse(readFileSync('public/papers/' + pid + '.json', 'utf8'))
     validatePaper(pid, rows)
-    assert.ok(!sources.has(p.source), p.source)
-    sources.add(p.source)
+    const reference =
+      p.source + (p.sourcePages ? '/' + p.title.split(' · ')[0] + '/' + p.sourcePages : '')
+    assert.ok(!sources.has(reference), reference)
+    sources.add(reference)
     assert.match(p.source, /^https:\/\//)
     const mock = makeMock(p.exam, { kind: 'paper', pid })
     assert.equal(mock.pyqs, p.similar ? 0 : rows.length)
@@ -282,4 +297,58 @@ test('Question palette distinguishes unvisited, skipped, answered and both revie
     [0, 1, 2, 3, 4, 5].map((i) => questionState(a, i)),
     ['fresh', 'blank', 'answered', 'marked', 'both', 'blank'],
   )
+})
+
+test('Every paper has complete timed sections with contiguous question ranges', () => {
+  const archive = Object.entries(papers).filter(([, p]) => p.full)
+  for (const [pid, p] of archive) {
+    const a = begin(makeMock(p.exam, { kind: 'paper', pid }), 0)
+    assert.ok(a.timed, pid)
+    let count = 0,
+      elapsed = 0
+    for (const section of a.sections) {
+      assert.equal(section.from, count)
+      assert.ok(section.minutes > 0)
+      count = section.to + 1
+      elapsed += section.minutes
+    }
+    assert.equal(count, a.ids.length, pid)
+    assert.equal(elapsed, a.time, pid)
+    assert.equal(advanceClock(a, a.time * 60000).expired, true, pid)
+  }
+  assert.equal(archive.filter(([, p]) => p.tier2).length, 13)
+  assert.equal(archive.filter(([, p]) => p.cycle === 2025 && !p.tier2 && !p.similar).length, 37)
+})
+test('A sleeping tab catches up, preserves answers and cannot earn time back after early handoff', () => {
+  const mock = makeMock('SSC CGL', { kind: 'paper', pid: 'c250912s1' })
+  const a = begin(mock, 0)
+  a.answers[0] = bank[a.ids[0]].answer
+  const b = nextSection(a, 60000)
+  const { attempt: c, expired } = advanceClock(b, 32 * 60000)
+  assert.equal(expired, false)
+  assert.deepEqual([c.section, c.index, remaining(c, 32 * 60000)], [3, 75, 14 * 60])
+  const late = advanceClock(b, 120 * 60000)
+  assert.ok(late.expired)
+  const done = finish(late.attempt, 120 * 60000)
+  assert.equal(done.score, 2)
+  assert.equal(done.end, 46 * 60000)
+  assert.equal(retakeMock({ ...done, timed: false }).timed, true)
+})
+test('Specialist and pre-2022 papers use the original duration, marks and deduction', () => {
+  for (const [pid, minutes, plus, minus] of [
+    ['c250119stat', [120], 2, 0.5],
+    ['c230304fin', [48, 72], 2, 0.5],
+    ['c220129qa', [120], 2, 0.5],
+    ['c220808en', [120], 1, 0.25],
+  ]) {
+    const a = begin(makeMock('SSC CGL', { kind: 'paper', pid }), 0)
+    assert.deepEqual(
+      a.sections.map((s) => s.minutes),
+      minutes,
+    )
+    assert.deepEqual([a.plus, a.minus, a.time], [plus, minus, 120])
+    a.answers[0] = bank[a.ids[0]].answer
+    a.answers[1] = (bank[a.ids[1]].answer + 1) % 4
+    assert.equal(finish(a, 5000).score, plus - minus)
+  }
 })

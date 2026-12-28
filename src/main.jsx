@@ -13,6 +13,7 @@ import {
   BookOpen,
   Layers3,
   ClipboardList,
+  RotateCcw,
   ChartNoAxesCombined,
   Bookmark,
   Settings,
@@ -30,7 +31,18 @@ import {
   Timer,
 } from 'lucide-react'
 import { exams, stages, examNames } from './syllabus.js'
-import { stats, makeMock, setNumbers, begin, finish, dateKey, remaining, nextSection } from './engine.js'
+import {
+  stats,
+  makeMock,
+  setNumbers,
+  begin,
+  finish,
+  dateKey,
+  remaining,
+  advanceClock,
+  retakeMock,
+  withRevision,
+} from './engine.js'
 import { Modal, Tile, Bar } from './ui.jsx'
 import { Dashboard, Subjects, Mocks, ProgressPage, Saved } from './pages.jsx'
 import { Runner, Results, ConfirmTest } from './test.jsx'
@@ -38,11 +50,14 @@ import { ThemeButton, useTheme } from './theme.jsx'
 import './style.css'
 import './theme.css'
 import './exam.css'
+import './revision.css'
+import { Revision } from './revision.jsx'
 const nav = [
   ['Dashboard', LayoutDashboard],
   ['Syllabus', BookOpen],
   ['Subjects', Layers3],
   ['Mock Tests', ClipboardList],
+  ['Revision', RotateCcw],
   ['My Progress', ChartNoAxesCombined],
   ['Saved Questions', Bookmark],
 ]
@@ -176,17 +191,9 @@ function App({ account, change }) {
   }, [!!a])
   useEffect(() => {
     if (!a || remaining(a, now) > 0) return
-    if (!a.timed || now >= a.deadline || a.section === a.sections.length - 1) {
-      submit(a)
-      return
-    }
-    update({
-      active: nextSection(
-        a,
-        (a.sectionStart ?? a.started) +
-          (a.sections[a.section].minutes ?? a.time / a.sections.length) * 60000,
-      ),
-    })
+    const result = advanceClock(a, now)
+    if (result.expired) submit(result.attempt)
+    else update({ active: result.attempt })
   }, [a, now])
   useEffect(() => {
     document.title = page + ' · PrepPath'
@@ -213,6 +220,12 @@ function App({ account, change }) {
     setSubject,
     openSubject,
     mark,
+    revise: (key, count) =>
+      setData((old) => ({
+        ...old,
+        revisions: withRevision(old.revisions, key, count),
+        days: count > (old.revisions[key] || 0) ? addDay(old) : old.days,
+      })),
     dialog: open,
     close,
     choose,
@@ -222,7 +235,7 @@ function App({ account, change }) {
     resume: () => go('Test'),
     bookmark: (id) => update({ saved: toggle(data.saved, id) }),
     result: (r) => go('Results-' + r.end),
-    retake: (r) => (a ? open('active') : open(r)),
+    retake: (r) => (a ? open('active') : open(retakeMock(r))),
   }
   if (page === 'Test')
     return (
@@ -291,6 +304,8 @@ function App({ account, change }) {
             <Subjects app={app} checklist={page === 'Syllabus'} />
           ) : page === 'Mock Tests' ? (
             <Mocks app={app} />
+          ) : page === 'Revision' ? (
+            <Revision app={app} />
           ) : page === 'My Progress' ? (
             <ProgressPage app={app} />
           ) : page === 'Saved Questions' ? (

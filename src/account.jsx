@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useRef } from 'react'
 import { LockKeyhole, Eye, EyeOff, LogOut, CloudCheck } from 'lucide-react'
 import { Modal } from './ui.jsx'
-import { initial, load } from './engine.js'
+import { initial, load, restoreProgress } from './engine.js'
 
 export const offline = location.protocol === 'file:' || !!window.__PP_OFFLINE
 async function request(path, body) {
@@ -46,7 +46,7 @@ export function AccountShell({ children: App }) {
   return <App key={account.user?.id || 'guest'} account={account} change={change} />
 }
 export function useProgress(account, change) {
-  const [data, setData] = useState(() => (account.user ? { ...initial, ...account.data } : load()))
+  const [data, setData] = useState(() => (account.user ? restoreProgress(account.data) : load()))
   const [error, setError] = useState(
     account.unavailable ? 'Could not check your account. Guest mode is active.' : '',
   )
@@ -140,6 +140,7 @@ export function LoginModal({ app, mode }) {
   const hasStudy =
     app.data.completed.length +
       app.data.customChapters.length +
+      Object.keys(app.data.revisions).length +
       app.data.sessions.length +
       app.data.saved.length || app.data.active
   async function submit(e) {

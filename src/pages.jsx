@@ -38,6 +38,7 @@ import {
   stats,
   topicKey,
   chapterList,
+  withRevision,
   pool,
   makeMock,
   setNumbers,
@@ -57,6 +58,8 @@ import {
   Modal,
 } from './ui.jsx'
 import { AnswerCard } from './test.jsx'
+import { StageTabs, ChapterGroups } from './revision.jsx'
+import { studyGroups } from './curriculum.js'
 function Stats({ app }) {
   const { sessions, attempted, accuracy, streak, pct } = stats(app.data)
   return (
@@ -140,27 +143,6 @@ export function Dashboard({ app }) {
       </div>
       <Recent app={app} limit={3} />
     </>
-  )
-}
-function StageTabs({ app }) {
-  const options = stages(app.exam)
-  return (
-    options.length > 1 && (
-      <div className="tabs small">
-        {options.map((k) => (
-          <button
-            key={k}
-            className={app.stage === k ? 'selected' : ''}
-            onClick={() => {
-              app.setStage(k)
-              app.setSubject(null)
-            }}
-          >
-            {k}
-          </button>
-        ))}
-      </div>
-    )
   )
 }
 export function Subjects({ app, checklist }) {
@@ -270,8 +252,8 @@ export function Subjects({ app, checklist }) {
                 </div>
                 <h3>{nameOf(s)}</h3>
                 <p>
-                  {subjects[s].topics.slice(0, 3).join(', ')}
-                  {subjects[s].topics.length > 3 ? '…' : ''}
+                  {(studyGroups[s]?.map((g) => g.name) ?? subjects[s].topics).slice(0, 3).join(', ')}
+                  {(studyGroups[s] ?? subjects[s].topics).length > 3 ? '…' : ''}
                 </p>
                 <div className="between">
                   <span>
@@ -295,7 +277,11 @@ function Topics({ app, s }) {
   return (
     <div className="topics">
       <div className="chapterIntro">
-        <span>Personalize your checklist</span>
+        <span>
+          {s === 'q'
+            ? 'Maths study order · Parmar Toppers Batch + extra practice topics'
+            : 'Personalize your checklist'}
+        </span>
         <button className="link" onClick={() => setEdit({})}>
           <Plus size={17} />
           Add chapter
@@ -304,52 +290,46 @@ function Topics({ app, s }) {
       {edit && (
         <ChapterDialog app={app} s={s} chapters={chapters} edit={edit} close={() => setEdit(null)} />
       )}
-      {chapters.map(({ name: t, id: i }) => {
-        const personal = typeof i === 'string'
-        const key = topicKey(exam, stage, s, i),
-          complete = data.completed.includes(key),
-          n = personal ? 0 : pool(s, i).length
-        return (
-          <div key={key} className="topic">
-            <label>
-              <input type="checkbox" checked={complete} onChange={() => app.mark(key)} />
-              <span>
-                <strong>{t}</strong>
-                {personal ? (
-                  <p className="personalTag">Personal chapter</p>
-                ) : (
-                  topicNotes[t] && <p>{topicNotes[t]}</p>
-                )}
-              </span>
-            </label>
-            {personal && (
-              <div className="chapterActions">
-                <button
-                  className="iconbtn"
-                  aria-label={'Rename ' + t}
-                  title="Rename chapter"
-                  onClick={() => setEdit({ id: i, name: t })}
-                >
-                  <Pencil size={16} />
-                </button>
-                <button
-                  className="iconbtn"
-                  aria-label={'Remove ' + t}
-                  title="Remove chapter"
-                  onClick={() => setEdit({ id: i, name: t, remove: true })}
-                >
-                  <Trash2 size={16} />
-                </button>
-              </div>
-            )}
-            {n > 0 && (
-              <button className="link" onClick={() => app.prepare({ kind: 'chapter', s, topic: i })}>
-                Practice <ArrowRight size={15} />
-              </button>
-            )}
-          </div>
-        )
-      })}
+      <ChapterGroups app={app} s={s} key={JSON.stringify([exam, stage, s, chapters.length])}>
+        {({ name: t, id: i, subject: personal }, key) => {
+          const complete = data.completed.includes(key)
+          return (
+            <div key={key} className="topic">
+              <label>
+                <input type="checkbox" checked={complete} onChange={() => app.mark(key)} />
+                <span>
+                  <strong>{t}</strong>
+                  {personal ? (
+                    <p className="personalTag">Personal chapter</p>
+                  ) : (
+                    !studyGroups[s] && topicNotes[t] && <p>{topicNotes[t]}</p>
+                  )}
+                </span>
+              </label>
+              {personal && (
+                <div className="chapterActions">
+                  <button
+                    className="iconbtn"
+                    aria-label={'Rename ' + t}
+                    title="Rename chapter"
+                    onClick={() => setEdit({ id: i, name: t })}
+                  >
+                    <Pencil size={16} />
+                  </button>
+                  <button
+                    className="iconbtn"
+                    aria-label={'Remove ' + t}
+                    title="Remove chapter"
+                    onClick={() => setEdit({ id: i, name: t, remove: true })}
+                  >
+                    <Trash2 size={16} />
+                  </button>
+                </div>
+              )}
+            </div>
+          )
+        }}
+      </ChapterGroups>
     </div>
   )
 }
@@ -366,6 +346,7 @@ function ChapterDialog({ app, s, chapters, edit, close }) {
       app.update({
         customChapters: list.filter((t) => t.id !== edit.id),
         completed: data.completed.filter((k) => k !== key),
+        revisions: withRevision(data.revisions, key, 0),
       })
     } else {
       const cleaned = name.trim().replace(/\s+/g, ' ')
@@ -400,7 +381,7 @@ function ChapterDialog({ app, s, chapters, edit, close }) {
         </p>
         {edit.remove ? (
           <p>
-            Remove <strong>{edit.name}</strong> and its completion status from your checklist?
+            Remove <strong>{edit.name}</strong> and its completion and revision history?
           </p>
         ) : (
           <>
@@ -416,7 +397,9 @@ function ChapterDialog({ app, s, chapters, edit, close }) {
                 }}
               />
             </label>
-            <p>Personal chapters count towards your progress. They don’t include practice questions.</p>
+            <p>
+              Personal chapters appear in Syllabus and Revision. They don’t include practice questions.
+            </p>
             {error && (
               <p role="alert" className="red">
                 {error}
@@ -441,7 +424,9 @@ export function Mocks({ app }) {
   const [search, setSearch] = useState('')
   const opts = allSubjects(exam).filter((s) => pool(s).length)
   const [year, setYear] = useState('')
+  const [tier, setTier] = useState('')
   const [similar, setSimilar] = useState(false)
+  const showTier = exam === 'SSC CGL' && (kind === 'full' || (kind === 'paper' && !similar))
   const archive = Object.entries(papers)
     .filter(([, p]) => p.exam === exam && p.full)
     .sort(
@@ -473,6 +458,7 @@ export function Mocks({ app }) {
               )
   const filtered = list
     .map((o) => ({ o, m: makeMock(exam, { kind, ...o }) }))
+    .filter(({ m }) => !showTier || !tier || (m.tier2 ? '2' : '1') === tier)
     .filter(({ m }) => m.title.toLowerCase().includes(search.trim().toLowerCase()))
   return (
     <>
@@ -504,6 +490,7 @@ export function Mocks({ app }) {
             className={'panel' + (kind === t.id ? ' selected' : '')}
             onClick={() => {
               setYear('')
+              setTier('')
               setSimilar(false)
               app.mocks(t.id)
               setSearch('')
@@ -519,7 +506,7 @@ export function Mocks({ app }) {
           <h2>
             {kind === 'paper' && similar ? 'Similar papers' : type.name}{' '}
             <span className="countPill">
-              {kind === 'paper'
+              {kind === 'paper' || kind === 'full'
                 ? filtered.length
                 : list.reduce((n, o) => n + (o.s ? setNumbers(o.s).length : 1), 0)}
             </span>
@@ -534,6 +521,7 @@ export function Mocks({ app }) {
                     onChange={(e) => {
                       setSimilar(e.target.value === 'similar')
                       setYear('')
+                      setTier('')
                       setSearch('')
                     }}
                   >
@@ -550,6 +538,13 @@ export function Mocks({ app }) {
                   ))}
                 </select>
               </>
+            )}
+            {showTier && (
+              <select aria-label="Exam tier" value={tier} onChange={(e) => setTier(e.target.value)}>
+                <option value="">All tiers</option>
+                <option value="1">Tier I</option>
+                <option value="2">Tier II</option>
+              </select>
             )}
             {kind === 'chapter' && (
               <select
@@ -598,7 +593,7 @@ export function Mocks({ app }) {
             ? similar
               ? 'Adda247 practice sets based on the 2025 shifts. Questions may differ from the actual exam.'
               : exam === 'SSC CGL'
-                ? 'Filter by exam cycle. The 2025 Tier II paper was held in January 2026. For 2025 Tier I practice, select Similar papers.'
+                ? 'Year filters use the exam cycle. Paper titles show the sitting date. The 2025 Tier II exam took place in January 2026.'
                 : 'Timed papers with answer keys. Open a source PDF from your review after submission.'
             : kind === 'full'
               ? exam === 'SSC CGL'
@@ -664,8 +659,13 @@ export function Mocks({ app }) {
                   )}
                 </div>
                 <p>
+                  {kind === 'paper' && exam === 'SSC CGL' && !m.tier2 && (
+                    <>
+                      Tier I <em>·</em>{' '}
+                    </>
+                  )}
                   {m.ids.length} questions <em>·</em> {m.ids.length * m.plus} marks <em>·</em> {m.time}{' '}
-                  min{m.timed ? ' · Timed sections' : ''}
+                  min{m.timed && m.sections.length > 1 ? ' · Timed sections' : ''}
                 </p>
               </div>
               <Start app={app} kind={kind} extra={o} outline>
@@ -678,7 +678,11 @@ export function Mocks({ app }) {
           <Empty
             icon={Search}
             title="No matching tests"
-            desc="Try a different search or select another subject."
+            desc={
+              showTier
+                ? 'Try another exam cycle or tier.'
+                : 'Try a different search or select another subject.'
+            }
           />
         )}
       </section>

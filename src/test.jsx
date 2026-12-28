@@ -62,15 +62,22 @@ export function ConfirmTest({ app, m }) {
       </div>
       <ul className="instructions">
         {mts && <li>There is no penalty for wrong answers in Session I (maths and reasoning).</li>}
-        <li>
-          {m.tier2
-            ? 'Section limits are 30 min for maths, 30 for reasoning, 40 for English, 20 for awareness and 15 for computer knowledge. Finished sections lock. The qualifying computer section is included in the practice score. DEST is separate.'
-            : m.timed
-              ? 'Each section has its own ' +
-                m.time / m.sections.length +
-                '-minute timer. You cannot return to a finished section.'
-              : 'Move freely between questions until you submit or the timer runs out.'}
-        </li>
+        {m.timed && m.sections.length > 1 ? (
+          <>
+            <li>
+              Practice timers · {m.sections.map((s) => s.name + ' ' + s.minutes + ' min').join(' · ')}
+            </li>
+            <li>
+              Sections lock when time runs out or you finish early. Unused time expires. Historical
+              papers use the same practice rules even when the original exam allowed switching.
+            </li>
+          </>
+        ) : (
+          <li>Move freely between questions until you submit or the timer runs out.</li>
+        )}
+        {m.tier2 && m.sections.length === 5 && (
+          <li>The practice score includes the qualifying computer section. DEST is separate.</li>
+        )}
         <li>Answers save automatically. The clock keeps running if you leave or refresh.</li>
         <li>Review your score and every correct answer after submission.</li>
       </ul>
@@ -78,7 +85,7 @@ export function ConfirmTest({ app, m }) {
         {m.kind === 'paper'
           ? papers[m.pid].similar
             ? 'Reconstructed practice paper from Adda247. The questions may differ from the actual shift.'
-            : 'Archived SSC paper. Responses are scored using the key in the source PDF.'
+            : 'Scored from the archived paper’s published key. SSC may have revised provisional answers.'
           : m.pyqs == null
             ? 'Answer keys are included in the review.'
             : m.pyqs +
@@ -581,7 +588,8 @@ export function AnswerCard({ app, id, index, a }) {
             </span>
             {p.source ? (
               <a href={p.source} target="_blank" rel="noreferrer">
-                {p.exam} · {p.title} <ExternalLink size={13} />
+                {p.exam} · {p.title}
+                {p.sourcePages && ' · PDF pp. ' + p.sourcePages} <ExternalLink size={13} />
               </a>
             ) : (
               <span>PrepPath · Original practice</span>

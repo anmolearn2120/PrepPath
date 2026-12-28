@@ -47,6 +47,32 @@ try {
   console.log('Answer selected')
   await page.reload({ timeout: 90000 })
   await page.locator('.picked').waitFor()
+  const button = (name) => page.getByRole('button', { name, exact: true }).last()
+  const finish = async () => {
+    await button('Submit test').click()
+    await button('Confirm submission').click()
+    await page.locator('.results').waitFor()
+  }
+  await finish()
+  for (const [year, tier, count] of [
+    ['2025', '1', 100],
+    ['2024', '2', 100],
+  ]) {
+    await button('More tests').click()
+    await page.getByText('Previous year papers', { exact: true }).click()
+    await page.getByLabel('Exam year').selectOption(year)
+    await page.getByLabel('Exam tier').selectOption(tier)
+    await page.locator('.testLine .btn').first().click()
+    await button('Start test').click()
+    await page.locator('.questionPanel').waitFor()
+    await page.locator('.option').first().click()
+    await finish()
+    assert.equal(await page.locator('.reviewCard').count(), count)
+    assert.equal(await page.locator('.option.correct').count(), count)
+    await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+  }
+  console.log('Both new CGL tiers load, submit and show all keys offline on mobile')
   assert.deepEqual(errors, [])
   console.log('Offline launch, embedded question diagrams, reload and answer persistence passed')
 } finally {

@@ -1,0 +1,428 @@
+.studyTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 18px;
+}
+.studyTools .search {
+  flex: 1;
+  min-width: 140px;
+}
+.studyTools .link {
+  padding: 8px 4px;
+}
+.studyGroups {
+  min-width: 0;
+  padding-bottom: 5px;
+}
+.studyUnit {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin-bottom: 11px;
+}
+.studyHeading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  background: var(--raised);
+  border-radius: 11px;
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 15px;
+  text-align: left;
+}
+.studyHeading strong {
+  font-size: 14px;
+}
+.studyHeading[aria-expanded='true'] {
+  color: var(--deep);
+  background: var(--soft);
+  border-radius: 11px 11px 0 0;
+}
+.studyHeading:hover {
+  color: var(--accent);
+}
+.studyHeading .rotateUp {
+  transform: rotate(180deg);
+}
+.studyHeading .finished {
+  color: var(--success);
+}
+.unitCount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-left: auto;
+  color: var(--body);
+  font-weight: 650;
+  font-size: 13px;
+}
+.studyUnit .topic,
+.revisionRow {
+  margin: 0 15px;
+  padding: 13px 0;
+}
+.studyUnit .topic strong,
+.revisionRow label {
+  font-size: 14px;
+  font-weight: 550;
+}
+.studyUnit .topic input,
+.revisionRow input {
+  accent-color: var(--solid);
+}
+.unitPractice {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  gap: 10px 16px;
+  align-items: center;
+  border-top: 1px dashed var(--line);
+}
+.unitPractice span {
+  font-size: 12px;
+  color: var(--body);
+}
+.unitPractice .link {
+  font-size: 13px;
+  white-space: normal;
+}
+.noChapters {
+  padding: 30px 5px;
+  text-align: center;
+}
+.revisionMetrics {
+  gap: 14px;
+}
+.revisionMetrics .metric {
+  gap: 13px;
+  padding: 17px 16px;
+}
+.revisionMetrics .metric .tile {
+  width: 44px;
+  height: 44px;
+}
+.revisionMetrics .metric small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.revisionMetrics .metric b small {
+  display: inline;
+  font-size: 15px;
+  letter-spacing: 0;
+  font-family: DM, Arial, sans-serif;
+}
+.revisionMetrics .metric div span {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin: 5px 0 3px;
+  color: var(--body);
+  font-weight: 650;
+  font-size: 14px;
+}
+.revisionMetrics .metric div span svg {
+  color: var(--accent);
+}
+.revisionMetrics div.metric:hover {
+  border-color: var(--line);
+  box-shadow: none;
+  transform: none;
+}
+.revisionBoard {
+  display: grid;
+  grid-template-columns: minmax(230px, 29%) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.revisionSubjects {
+  padding: 17px 12px;
+}
+.revisionSubjects h2 {
+  font-size: 17px;
+  margin: 0 8px 10px;
+}
+.subjectChoices {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.subjectChoice {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: start;
+  gap: 11px;
+  padding: 14px 10px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+.subjectChoice .tile {
+  height: 38px;
+  width: 38px;
+  border-radius: 12px;
+}
+.subjectChoice[aria-pressed='true'] {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.subjectChoice:hover {
+  background: var(--raised);
+}
+.subjectChoice strong {
+  font-size: 14px;
+  line-height: 1.3;
+  display: block;
+}
+.subjectChoice .bar {
+  margin-block: 9px 4px;
+  height: 5px;
+  background: color-mix(in srgb, var(--muted) 18%, transparent);
+}
+.subjectChoice span:not(.tile) {
+  color: var(--body);
+  font-size: 12px;
+}
+.revisionSubjects select {
+  display: none;
+}
+.revisionList {
+  min-width: 0;
+  padding: 22px;
+}
+.revisionList > .between {
+  gap: 12px;
+}
+.revisionList > .between strong {
+  white-space: nowrap;
+}
+.revisionList > p {
+  margin: 5px 0 18px;
+  font-size: 13px;
+  color: var(--body);
+}
+.revisionRow,
+.revisionRow label,
+.stepCounter {
+  display: flex;
+  align-items: center;
+}
+.revisionRow {
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 12px;
+}
+.revisionRow + .revisionRow {
+  border-top: 1px solid var(--line);
+}
+.revisionRow label {
+  cursor: pointer;
+  gap: 12px;
+  flex: 1;
+  line-height: 1.42;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.revisionRow label small {
+  display: block;
+  color: var(--accent);
+  font-size: 12px;
+}
+.revisionRow input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.stepCounter {
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+  background: var(--raised);
+  font-weight: 700;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.stepCounter button {
+  width: 34px;
+  height: 34px;
+  color: var(--accent);
+  border-radius: 8px;
+}
+.stepCounter button:first-child {
+  color: var(--body);
+}
+.stepCounter button:enabled:hover {
+  background: var(--soft);
+}
+.stepCounter output {
+  min-width: 30px;
+  padding-inline: 3px;
+  text-align: center;
+}
+.hasRevision .stepCounter output {
+  color: var(--success);
+}
+.hasRevision input {
+  accent-color: #138462;
+}
+.revisionAttempt b {
+  white-space: nowrap;
+  font-size: 14px;
+}
+.revisionAttempt {
+  padding: 16px 0;
+}
+@media (max-width: 1180px) {
+  .revisionMetrics .metric {
+    padding: 14px;
+    gap: 10px;
+  }
+  .revisionMetrics .metric .tile {
+    height: 35px;
+    width: 35px;
+  }
+  .revisionMetrics .metric div span {
+    font-size: 13px;
+  }
+  .revisionMetrics .metric small {
+    font-size: 11px;
+  }
+  .revisionBoard {
+    gap: 14px;
+  }
+  .revisionList {
+    padding: 18px;
+  }
+}
+@media (max-width: 1060px) and (min-width: 941px), (max-width: 835px) {
+  .revisionMetrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .revisionBoard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .revisionSubjects {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 14px;
+  }
+  .revisionSubjects h2 {
+    margin: 0;
+    font-size: 14px;
+  }
+  .revisionSubjects select {
+    display: block;
+    min-width: 0;
+    flex: 1;
+  }
+  .subjectChoices {
+    display: none;
+  }
+  .revisionList {
+    padding: 16px;
+  }
+  .revisionMetrics {
+    gap: 10px;
+  }
+  .revisionMetrics .metric {
+    min-height: 91px;
+    padding: 12px 10px;
+  }
+  .revisionMetrics .metric b {
+    font-size: 20px;
+  }
+  .revisionMetrics .metric b small {
+    font-size: 12px;
+  }
+  .revisionMetrics .metric div span {
+    margin: 3px 0;
+    font-size: 12px;
+  }
+  .revisionMetrics .metric .tile {
+    height: 30px;
+    width: 30px;
+  }
+  .revisionMetrics .tile svg {
+    height: 18px;
+    width: 18px;
+  }
+}
+@media (max-width: 550px) {
+  .studyTools {
+    gap: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .studyTools .search {
+    flex-basis: 100%;
+  }
+  .studyTools select {
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .studyTools .link {
+    margin-left: auto;
+    font-size: 13px;
+  }
+  .studyHeading {
+    padding: 10px;
+    gap: 6px;
+  }
+  .studyHeading strong {
+    font-size: 13px;
+  }
+  .revisionRow,
+  .studyUnit .topic {
+    margin-inline: 10px;
+    gap: 8px;
+  }
+  .revisionRow label,
+  .studyUnit .topic label {
+    gap: 8px;
+  }
+  .revisionRow label,
+  .studyUnit .topic strong {
+    font-size: 13px;
+  }
+  .stepCounter button {
+    width: 32px;
+  }
+  .stepCounter output {
+    min-width: 21px;
+  }
+  .unitPractice {
+    padding: 10px;
+    gap: 7px 12px;
+  }
+  .revisionList h2 {
+    font-size: 17px;
+  }
+  .revisionMetrics .metric {
+    gap: 7px;
+  }
+}
+@media (max-width: 395px) {
+  .revisionMetrics .metric .tile {
+    display: none;
+  }
+  .revisionMetrics .metric {
+    padding: 12px 14px;
+  }
+  .revisionList {
+    padding: 12px;
+  }
+  .revisionSubjects h2 {
+    display: none;
+  }
+  .revisionRow input {
+    width: 16px;
+    height: 16px;
+  }
+}

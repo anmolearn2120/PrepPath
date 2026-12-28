@@ -1,7 +1,7 @@
 import { MongoClient } from 'mongodb'
 import { randomBytes, createHash, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { bank } from './src/engine.js'
+import { bank, chapterList, topicKey } from './src/engine.js'
 import { exams } from './src/syllabus.js'
 
 const derive = promisify(scrypt)
@@ -100,6 +100,23 @@ function validChapters(list) {
   }
   return true
 }
+const revisionKeys = new Set()
+for (const [exam, config] of Object.entries(exams)) {
+  for (const [stage, subjects] of Object.entries(config.stages)) {
+    for (const s of subjects) {
+      for (const c of chapterList({ exam }, stage, s)) revisionKeys.add(topicKey(exam, stage, s, c.id))
+    }
+  }
+}
+function validRevisions({ revisions, customChapters }) {
+  if (revisions === undefined) return true
+  if (!revisions || typeof revisions !== 'object' || Array.isArray(revisions)) return false
+  const personal = new Set((customChapters ?? []).map((t) => topicKey(t.exam, t.stage, t.subject, t.id)))
+  return Object.entries(revisions).every(
+    ([key, count]) =>
+      (revisionKeys.has(key) || personal.has(key)) && Number.isSafeInteger(count) && count > 0,
+  )
+}
 function validProgress(d) {
   const strings = (list) =>
     Array.isArray(list) && list.every((i) => typeof i === 'string' && i.length < 256)
@@ -127,6 +144,7 @@ function validProgress(d) {
     d.goal > 1000 ||
     !strings(d.completed) ||
     !validChapters(d.customChapters) ||
+    !validRevisions(d) ||
     !strings(d.days) ||
     !strings(d.saved) ||
     !Array.isArray(d.sessions) ||

@@ -1,14 +1,28 @@
+import { chapterGroups, expandCompleted } from './curriculum.js'
 import { shuffle } from './shuffle.js'
 import { practiceItems } from './practice.js'
 import archive from './questions.json' with { type: 'json' }
 import { exams, subjects, stages, short } from './syllabus.js'
 import additions from './archive.json' with { type: 'json' }
 export const papers = { ...archive }
+// The older Tier II papers and the specialist papers have their own marking rules.
+const tierFormats = {
+  main: {
+    counts: { q: 30, r: 30, e: 45, g: 25, c: 20 },
+    minutes: [30, 30, 40, 20, 15],
+    plus: 3,
+    minus: 1,
+  },
+  stats: { counts: { stat: 100 }, minutes: [120], plus: 2, minus: 0.5 },
+  finance: { counts: { fin: 100 }, minutes: [48, 72], plus: 2, minus: 0.5 },
+  english: { counts: { e: 200 }, minutes: [120], plus: 1, minus: 0.25 },
+  quant: { counts: { q: 100 }, minutes: [120], plus: 2, minus: 0.5 },
+}
 // Keep large diagrams out of the initial JavaScript and out of the chapter question pools.
 // The stable IDs and keys are available immediately for saved attempts and scoring.
 for (const { id, answers, ...paper } of additions) {
   const counts = paper.tier2
-    ? { q: 30, r: 30, e: 45, g: 25, c: 20 }
+    ? tierFormats[paper.format || 'main'].counts
     : paper.exam === 'SSC Stenographer'
       ? { g: 50, r: 50, e: 100 }
       : exams[paper.exam].counts
@@ -65,6 +79,7 @@ export const initial = {
   goal: 20,
   completed: [],
   customChapters: [],
+  revisions: {},
   sessions: [],
   saved: [],
   days: [],
@@ -72,30 +87,63 @@ export const initial = {
   active: null,
   branch: 'civil',
 }
+export function restoreProgress(raw) {
+  return { ...initial, ...raw, completed: expandCompleted(raw.completed ?? []) }
+}
 export function load() {
   try {
     const value = localStorage.getItem('prepPath.v1')
-    return value ? { ...initial, ...JSON.parse(value) } : initial
+    return value ? restoreProgress(JSON.parse(value)) : initial
   } catch {
     return initial
   }
 }
 export const topicKey = (exam, stage, s, i) => [exam, stage, s, i].join('/')
 export function chapterList(state, stage, subject) {
-  const standard = subjects[subject].topics.map((name, id) => ({ name, id }))
-  const personal = (state.customChapters ?? []).filter(
-    (t) => t.exam === state.exam && t.stage === stage && t.subject === subject,
-  )
-  return [...personal.reverse(), ...standard]
+  return chapterGroups(state, stage, subject).flatMap((group) => group.chapters)
 }
-export function progress(state, stage = stages(state.exam)[0], sub) {
+function chapterKeys(state, stage, sub) {
   const list = sub ? [sub] : exams[state.exam].stages[stage]
-  const keys = list.flatMap((s) =>
+  return list.flatMap((s) =>
     chapterList(state, stage, s).map(({ id }) => topicKey(state.exam, stage, s, id)),
   )
-  const total = keys.length,
-    done = keys.filter((k) => state.completed.includes(k)).length
-  return { total, done, pct: percent(done, total) }
+}
+export function coverage(done, total) {
+  const pct = percent(done, total)
+  if (done && done < total && (pct === 0 || pct === 100)) return Math.round((1000 * done) / total) / 10
+  return pct
+}
+export function progress(state, stage = stages(state.exam)[0], sub) {
+  const keys = chapterKeys(state, stage, sub)
+  const completed = new Set(expandCompleted(state.completed))
+  const done = keys.filter((k) => completed.has(k)).length
+  return { total: keys.length, done, pct: coverage(done, keys.length) }
+}
+export function revisionStats(state, stage, sub) {
+  const keys = chapterKeys(state, stage, sub)
+  const counts = keys.map((k) => state.revisions?.[k] || 0)
+  const done = counts.filter(Boolean).length
+  return {
+    total: keys.length,
+    done,
+    pct: coverage(done, keys.length),
+    rounds: counts.reduce((a, b) => a + b, 0),
+  }
+}
+export function withRevision(revisions, key, count) {
+  const next = { ...revisions }
+  if (count <= 0) delete next[key]
+  else if (Number.isSafeInteger(count)) next[key] = count
+  return next
+}
+export function practiceSummary(state) {
+  const submitted = state.sessions.filter((a) => a.exam === state.exam && Number.isFinite(a.end))
+  const full = submitted.filter((a) => a.kind === 'full')
+  // Similar sets use the same runner as archived papers, but are practice only.
+  const past = submitted.filter(
+    (a) => a.kind === 'paper' && papers[a.pid]?.full && !papers[a.pid].similar,
+  )
+  return { full, past, unique: new Set(past.map((a) => a.pid)).size }
 }
 export function stats(state) {
   const sessions = state.sessions.filter((s) => s.exam === state.exam)
@@ -167,10 +215,10 @@ export function makeMock(
   let title,
     time = config.time,
     ids = [],
-    timed = !!(config.lock && kind === 'full'),
     source = null
-  const counts = tier2 ? { q: 30, r: 30, e: 45, g: 25, c: 20 } : { ...config.counts }
-  if (tier2) time = 135
+  const scheme = tier2 ? tierFormats[paper?.format || 'main'] : null
+  const counts = { ...(scheme?.counts || config.counts) }
+  if (scheme) time = scheme.minutes.reduce((sum, n) => sum + n, 0)
   if (exam === 'SSC JE' && branch !== 'civil') {
     delete counts.civil
     counts[branch] = 100
@@ -181,7 +229,6 @@ export function makeMock(
     ids = p.ids
     title = paperName(pid)
     source = p.source
-    timed = tier2 || !!paper.timed
     if (exam === 'SSC CPO' && ids.length === 200) time = 120
   } else if (kind === 'full') {
     title =
@@ -208,16 +255,25 @@ export function makeMock(
     )
   }
   const mts = exam === 'SSC MTS'
-  if (mts && isFull) timed = true
   const sections = []
   for (const [i, id] of ids.entries()) {
     const sub = bank[id].subject
-    const key = mts && isFull ? (['q', 'r'].includes(sub) ? 'Session I' : 'Session II') : label(sub)
+    const key =
+      paper?.format === 'finance'
+        ? i < 40
+          ? 'Finance'
+          : 'Economics'
+        : mts && isFull
+          ? ['q', 'r'].includes(sub)
+            ? 'Session I'
+            : 'Session II'
+          : label(sub)
     if (sections.at(-1)?.name !== key) sections.push({ name: key, from: i, to: i })
     sections.at(-1).to = i
   }
   sections.forEach((section, i) => {
-    section.minutes = tier2 ? [30, 30, 40, 20, 15][i] : time / sections.length
+    section.minutes =
+      scheme?.minutes[i] ?? (mts && isFull ? 45 : (time * (section.to - section.from + 1)) / ids.length)
   })
   return {
     exam,
@@ -226,10 +282,10 @@ export function makeMock(
     title,
     time,
     ids,
-    timed,
+    timed: isFull,
     sections,
-    plus: tier2 ? 3 : config.plus,
-    minus: tier2 ? 1 : config.minus,
+    plus: scheme?.plus ?? config.plus,
+    minus: scheme?.minus ?? config.minus,
     source,
     tier2,
     stage: !isFull
@@ -251,6 +307,14 @@ export function makeMock(
 export function paperName(pid) {
   let p = papers[pid]
   return (p.exam === 'SSC JE' ? label(bank[p.ids.at(-1)].subject) + ' · ' : '') + p.title
+}
+// Retakes keep the original questions. Only upgrade the clock when their order still matches.
+export function retakeMock(attempt) {
+  if (attempt.kind !== 'full' && attempt.kind !== 'paper') return attempt
+  const current = makeMock(attempt.exam, attempt)
+  if (attempt.ids.length === current.ids.length && attempt.ids.every((id, i) => current.ids[i] === id))
+    return current
+  return { ...attempt, timed: true }
 }
 export function begin(mock, now = Date.now()) {
   return {
@@ -285,7 +349,10 @@ export function recordTime(a, now = Date.now()) {
   const until = Math.min(
     now,
     a.deadline,
-    a.timed ? a.sectionStart + a.sections[a.section].minutes * 60000 : Infinity,
+    a.timed
+      ? (a.sectionStart ?? a.started) +
+          (a.sections[a.section].minutes ?? a.time / a.sections.length) * 60000
+      : Infinity,
   )
   const elapsed = Math.max(0, until - a.viewingSince)
   return {
@@ -297,6 +364,19 @@ export function recordTime(a, now = Date.now()) {
 export function nextSection(a, now = Date.now()) {
   const section = a.section + 1
   return { ...recordTime(a, now), section, index: a.sections[section].from, sectionStart: now }
+}
+// Advance from fixed boundaries even if background timers were throttled for several sections.
+export function advanceClock(attempt, now = Date.now()) {
+  let a = attempt
+  while (remaining(a, now) === 0) {
+    if (!a.timed || a.section === a.sections.length - 1) return { expired: true, attempt: a }
+    const end =
+      (a.sectionStart ?? a.started) +
+      (a.sections[a.section].minutes ?? a.time / a.sections.length) * 60000
+    if (end >= a.deadline) return { expired: true, attempt: a }
+    a = nextSection(a, end)
+  }
+  return { expired: false, attempt: a }
 }
 export function deduction(a, id) {
   return a.exam === 'SSC MTS' && ['q', 'r'].includes(bank[id].subject) ? 0 : a.minus
@@ -324,7 +404,8 @@ export function finish(a, now = Date.now()) {
       now,
       a.deadline,
       a.timed && a.section === a.sections.length - 1
-        ? a.sectionStart + a.sections[a.section].minutes * 60000
+        ? (a.sectionStart ?? a.started) +
+            (a.sections[a.section].minutes ?? a.time / a.sections.length) * 60000
         : Infinity,
     ),
     right,

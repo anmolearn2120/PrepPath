@@ -1,6 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
-import { bank, papers } from '../src/engine.js'
+import { bank, papers, progress } from '../src/engine.js'
 import { mkdirSync } from 'node:fs'
 const root = process.env.TEST_URL || 'http://127.0.0.1:3000/'
 const browser = await chromium.launch({
@@ -70,7 +70,7 @@ try {
   await btn('Subject mock').click()
   await btn('Cancel').click()
   await nav('Dashboard')
-  assert.equal(await locator('.metric b').first().innerText(), '2%')
+  assert.equal(await locator('.metric b').first().innerText(), progress(await state()).pct + '%')
   console.log('Settings, notifications, persisted syllabus and subjects passed')
   await btn('Start mock test').click()
   assert.equal(await locator('.testLine').count(), 15)
@@ -147,14 +147,41 @@ try {
   assert.equal(await locator('.reviewCard').count(), 100)
   await nav('Mock Tests')
   await page.getByText('Previous year papers', { exact: true }).click()
-  assert.equal(await locator('.testLine').count(), 82)
+  assert.equal(await locator('.testLine').count(), 131)
   const year = page.getByLabel('Exam year')
+  const tier = page.getByLabel('Exam tier')
+  await tier.selectOption('2')
+  assert.equal(await locator('.testLine').count(), 13)
   await year.selectOption('2025')
   assert.equal(await locator('.testLine').count(), 1)
   await click('.testLine .btn')
   await btn('Start test').waitFor()
   assert.match(await locator('.testStats').innerText(), /150/)
   await btn('Cancel').click()
+  await tier.selectOption('1')
+  assert.equal(await locator('.testLine').count(), 37)
+  await screenshot('tierFilter')
+  await testStart()
+  const first = (await state()).active
+  assert.ok(first.pid.startsWith('c2509'))
+  await click('.option img')
+  await page.evaluate(() => {
+    const key = 'prepPath.v1',
+      data = JSON.parse(localStorage.getItem(key))
+    data.active.sectionStart = Date.now() - 31 * 60000
+    data.active.started = data.active.sectionStart
+    data.active.deadline = data.active.started + 60 * 60000
+    localStorage.setItem(key, JSON.stringify(data))
+  })
+  await page.reload()
+  await btn('Question 51').waitFor()
+  assert.equal((await state()).active.section, 2)
+  assert.equal(await locator('.cbtTabs button:disabled').count(), 3)
+  assert.equal(Object.keys((await state()).active.answers).length, 1)
+  await submit()
+  assert.equal(await locator('.option.correct img').count(), 100)
+  await nav('Mock Tests')
+  await page.getByText('Previous year papers', { exact: true }).click()
   await page.getByLabel('Paper type').selectOption('similar')
   assert.equal(await locator('.testLine').count(), 44)
   await testStart()
@@ -182,8 +209,9 @@ try {
   await nav('Mock Tests')
   await page.getByText('Previous year papers', { exact: true }).click()
   await year.selectOption('2024')
+  await tier.selectOption('1')
   await testStart()
-  assert.equal(await locator('.navNumbers button').count(), 100)
+  assert.equal(await locator('.navNumbers button').count(), 25)
   const paper = (await state()).active
   const diagram = paper.ids.findIndex((id) => bank[id].text.includes('<img'))
   assert.ok(diagram >= 0)
@@ -192,6 +220,10 @@ try {
   await screenshot('diagram')
   await locator('.option img').first().click()
   assert.equal(await locator('.option.picked').count(), 1)
+  for (let i = 0; i < 3; i++) {
+    await btn('Next section').click()
+    await locator('.modal .btn').last().click()
+  }
   await btn('Question 99').click()
   await submit()
   assert.equal(await locator('.option.correct').count(), 100)

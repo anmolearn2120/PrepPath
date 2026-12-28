@@ -1,6 +1,6 @@
 # Exam paper sources
 
-Each link opens the archived PDF used for the corresponding mock or practice selection. Dates follow the printed exam headers.
+The tables link to archived PDFs or their daily index. Multiple papers may come from separate page ranges of the same PDF. Dates follow the printed exam headers.
 
 | Exam | Source | Questions | Coverage |
 | --- | --- | ---: | --- |
@@ -247,3 +247,70 @@ Adda247 labels these practice papers as similar to the named shifts. They are li
 - [26 Sep 2025 · Shift 1 · Similar paper](https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/05/25175207/SSC-CGL-T-I-Similar-Paper-Held-on-26-Sep-2025-S1-English.pdf)
 - [26 Sep 2025 · Shift 2 · Similar paper](https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/05/25175208/SSC-CGL-T-I-Similar-Paper-Held-on-26-Sep-2025-S2-English.pdf)
 - [26 Sep 2025 · Shift 3 · Similar paper](https://www.adda247.com/jobs/wp-content/uploads/sites/22/2026/05/25175209/SSC-CGL-T-I-Similar-Paper-Held-on-26-Sep-2025-S3-English.pdf)
+
+## Additional CGL cycles
+
+The year is the exam cycle. Each title starts with the date of the sitting. The [answer-key audit](ANSWER_AUDIT.md) describes key checks and limits.
+
+### CGL 2025 Tier I
+
+The [SSCStudy daily index](https://sscstudy.com/ssc-cgl-previous-year-question-paper-pdf/) groups multiple shifts in each dated PDF. Pages below are one-based PDF page numbers. The app includes the English questions and choices only. The keys are those shown at the response or challenge stage. The 44 separate Adda247 similar papers remain practice only.
+
+| Sitting | PDF pages | Questions |
+| --- | --- | ---: |
+| 12 Sep 2025 · Shift 1 | 1–59 | 100 |
+| 12 Sep 2025 · Shift 2 | 62–120 | 100 |
+| 12 Sep 2025 · Shift 3 | 122–180 | 100 |
+| 13 Sep 2025 · Shift 2 | 26–56 | 100 |
+| 13 Sep 2025 · Shift 3 | 57–87 | 100 |
+| 14 Sep 2025 · Shift 1 | 1–61 | 100 |
+| 14 Sep 2025 · Shift 2 | 64–123 | 100 |
+| 14 Sep 2025 · Shift 3 | 126–184 | 100 |
+| 15 Sep 2025 · Shift 1 | 1–60 | 100 |
+| 15 Sep 2025 · Shift 2 | 63–121 | 100 |
+| 15 Sep 2025 · Shift 3 | 123–181 | 100 |
+| 16 Sep 2025 · Shift 1 | 1–45 | 100 |
+| 16 Sep 2025 · Shift 2 | 46–88 | 100 |
+| 17 Sep 2025 · Shift 1 | 1–58 | 100 |
+| 17 Sep 2025 · Shift 2 | 60–117 | 100 |
+| 17 Sep 2025 · Shift 3 | 119–175 | 100 |
+| 18 Sep 2025 · Shift 1 | 1–61 | 100 |
+| 18 Sep 2025 · Shift 2 | 63–122 | 100 |
+| 18 Sep 2025 · Shift 3 | 124–185 | 100 |
+| 19 Sep 2025 · Shift 1 | 1–56 | 100 |
+| 19 Sep 2025 · Shift 2 | 60–119 | 100 |
+| 19 Sep 2025 · Shift 3 | 121–181 | 100 |
+| 20 Sep 2025 · Shift 1 | 1–4 | 100 |
+| 21 Sep 2025 · Shift 1 | 1–58 | 100 |
+| 21 Sep 2025 · Shift 2 | 61–119 | 100 |
+| 21 Sep 2025 · Shift 3 | 122–177 | 100 |
+| 22 Sep 2025 · Shift 1 | 1–59 | 100 |
+| 22 Sep 2025 · Shift 3 | 94–150 | 100 |
+| 23 Sep 2025 · Shift 1 | 74–107 | 100 |
+| 23 Sep 2025 · Shift 2 | 37–73 | 100 |
+| 23 Sep 2025 · Shift 3 | 1–35 | 100 |
+| 24 Sep 2025 · Shift 1 | 1–16 | 100 |
+| 24 Sep 2025 · Shift 2 | 17–48 | 100 |
+| 24 Sep 2025 · Shift 3 | 49–81 | 100 |
+| 26 Sep 2025 · Shift 1 | 61–64 | 100 |
+| 26 Sep 2025 · Shift 2 | 31–60 | 100 |
+| 26 Sep 2025 · Shift 3 | 1–30 | 100 |
+
+### Earlier CGL Tier II papers
+
+| Sitting, cycle and paper | Questions |
+| --- | ---: |
+| [18 Jan 2025 · 2024 Tier II · Paper I](https://www.adda247.com/jobs/wp-content/uploads/2025/01/21191215/18-Jan-Paper-I-EN.pdf) | 150 |
+| [19 Jan 2025 · 2024 Tier II · Paper II · Statistics](https://www.adda247.com/jobs/wp-content/uploads/2025/01/21191415/19-Jan-Paper-II-Statistics-EN.pdf) | 100 |
+| [26 Oct 2023 · 2023 Tier II · Paper I](https://www.careerpower.in/blog/wp-content/uploads/2025/01/01094307/SSC-CGL-Tier-2-Paper.pdf) | 150 |
+| [07 Mar 2023 · 2022 Tier II · Paper I](https://www.adda247.com/jobs/wp-content/uploads/2024/10/28171645/SSC-CGL-2022-Tier-II-Official-Paper-Held-On-_-7-March-2023.pdf) | 150 |
+| [06 Mar 2023 · 2022 Tier II · Paper I](https://www.adda247.com/jobs/wp-content/uploads/2024/10/28171653/SSC-CGL-2022-Tier-II-Official-Paper-Held-On-_-6-March-2023.pdf) | 150 |
+| [04 Mar 2023 · 2022 Tier II · Paper III · Finance & Economics](https://www.adda247.com/jobs/wp-content/uploads/2024/10/28171705/SSC-CGL-AAO-2022-Tier-II-GS-Finance-Economics-Official-Paper-III-Held-On_-04-Mar-2023.pdf) | 100 |
+| [03 Mar 2023 · 2022 Tier II · Paper I](https://www.adda247.com/jobs/wp-content/uploads/2024/10/28171709/SSC-CGL-2022-Tier-II-Official-Paper-Held-On-_-3-March-2023.pdf) | 150 |
+| [02 Mar 2023 · 2022 Tier II · Paper I](https://www.adda247.com/jobs/wp-content/uploads/2024/10/28171712/SSC-CGL-2022-Tier-II-Official-Paper-Held-On_-2-March-2023.pdf) | 150 |
+| [08 Aug 2022 · 2021 Tier II · Paper I · Quant](https://www.adda247.com/jobs/wp-content/uploads/2025/01/17143030/SSC-CGL-2021-Tier-II-Quant-8-Aug-2022-English.pdf) | 100 |
+| [08 Aug 2022 · 2021 Tier II · Paper II · English](https://www.adda247.com/jobs/wp-content/uploads/2025/01/17143026/SSC-CGL-2021-Tier-II-English-8-Aug-2022.pdf) | 200 |
+| [29 Jan 2022 · 2020 Tier II · Paper I · Quant](https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/05/08145616/SSC-CGL-2020-29-Jan-2022-Tier-II-Maths-English-1-Question-Paper.pdf) | 100 |
+| [29 Jan 2022 · 2020 Tier II · Paper II · English](https://www.adda247.com/jobs/wp-content/uploads/sites/22/2025/05/08145617/SSC-CGL-2020-29-Jan-2022-Tier-II-English-1-Question-Paper.pdf) | 200 |
+
+Some formulas in the January 2025 English PDFs were clipped. The corresponding question IDs in the [18 January Hindi copy](https://www.adda247.com/jobs/wp-content/uploads/2025/01/21191222/18-Jan-Paper-I-HN-1.pdf) and [19 January Hindi copy](https://www.adda247.com/jobs/wp-content/uploads/2025/01/21191420/19-Jan-Paper-II-Statistics-HN-1.pdf) supply the missing text for Paper I Q6 and Q19 and Statistics Q87 and Q95.
