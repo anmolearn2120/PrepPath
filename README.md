@@ -13,7 +13,7 @@ npm run build
 npm start
 ```
 
-Open [PrepPath](http://localhost:3000). See the [deployment and test guide](DEPLOYMENT.md) to run the API on Render and the frontend on Vercel. Replace the example API host in `vercel.json` with your Render hostname before deploying.
+Open [PrepPath](http://localhost:3000). The [deployment and test guide](DEPLOYMENT.md) covers the full app on one Render web service and an optional Vercel frontend.
 
 ## Using the app
 

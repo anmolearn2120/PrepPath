@@ -1,6 +1,6 @@
 # PrepPath deployment
 
-Use the repository root for both services. Render serves the Node API. Vercel serves the Vite build and forwards API requests to Render.
+Use the repository root. The Render service builds the Vite frontend and serves it alongside the Node API on a single domain.
 
 ## Run locally
 
@@ -24,11 +24,16 @@ Visit http://localhost:3000 and http://localhost:3000/api/health. The health end
 
 The server uses `preppath_users` for profiles and progress, and `preppath_sessions` for expiring sessions. Use one persistent MongoDB database for the API. Local progress and accounts do not automatically migrate when the URI changes.
 
-## Render API
+## Deploy the full app on Render
 
-Create a Render Blueprint using render.yaml, or set up a Node web service with the same commands. Supply `MONGODB_URI` through the Render secret settings. Render provides the PORT. Wait for `/api/health` to return HTTP 200 and record your exact Render hostname.
+1. In Render, create a Blueprint from this GitHub repository using [render.yaml](render.yaml). Review the free Singapore web service on branch `main`.
+2. Enter `MONGODB_URI` as a private environment variable when prompted. The Blueprint selects the `preppath` database. Render provides `PORT`.
+3. Allow the service's outbound IP ranges in Atlas. The health check at `/api/health` pings the database and needs a working connection.
+4. Verify that the service URL loads the dashboard and that `/api/health` returns HTTP 200. Sign up, complete a mock and check that it appears after logging back in.
 
-## Vercel frontend
+For manual creation, use a Node web service with build command `npm ci --include=dev && npm run build` and start command `npm start`. Copy the environment settings from the Blueprint. Vite is a development dependency required during the build.
+
+## Optional Vercel frontend
 
 In vercel.json replace only `replace-with-your-render-host.invalid` with the API hostname assigned to you by Render. Keep the HTTPS scheme and the `/api/:path*` suffix. Commit that edit and import the repository into Vercel as a Vite project. Use `npm run build` with output directory `dist`. No database secret is required on Vercel.
 

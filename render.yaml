@@ -1,8 +1,12 @@
 services:
   - type: web
-    name: preppath-api
+    name: preppath-ssc
     runtime: node
-    buildCommand: npm ci --omit=dev
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --include=dev && npm run build
     startCommand: npm start
     healthCheckPath: /api/health
     envVars:
