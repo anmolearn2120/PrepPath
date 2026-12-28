@@ -10,6 +10,7 @@
     "e2e": "node tests/browser.js",
     "offline": "npm run build && node offline.js",
     "check:offline": "node tests/offline.js",
+    "test:features": "node tests/features.js",
     "test:accounts": "node tests/accounts.js"
   },
   "dependencies": {

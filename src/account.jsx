@@ -8,7 +8,8 @@ async function request(path, body) {
   const response = await fetch('/api/' + path, {
     credentials: 'same-origin',
     cache: 'no-store',
-    signal: AbortSignal.timeout(20000),
+    // Changing a password runs two scrypt operations and rotates the session.
+    signal: AbortSignal.timeout(path === 'password' ? 60000 : 20000),
     ...(body
       ? {
           method: 'POST',
@@ -137,7 +138,10 @@ export function LoginModal({ app, mode }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState('')
   const hasStudy =
-    app.data.completed.length + app.data.sessions.length + app.data.saved.length || app.data.active
+    app.data.completed.length +
+      app.data.customChapters.length +
+      app.data.sessions.length +
+      app.data.saved.length || app.data.active
   async function submit(e) {
     e.preventDefault()
     if (busy) return
@@ -293,6 +297,9 @@ export function AccountInfo({ app }) {
             <p>{app.saving ? 'Saving…' : app.err ? 'Sync needs attention' : 'Progress synced'}</p>
           </div>
         </div>
+        <button type="button" className="link" onClick={() => app.dialog('password')}>
+          <LockKeyhole size={15} /> Change password
+        </button>
         <button type="button" className="link" onClick={app.logout}>
           <LogOut size={15} />
           Log out
@@ -308,5 +315,88 @@ export function AccountInfo({ app }) {
         </button>
       )}
     </p>
+  )
+}
+
+export function PasswordModal({ app }) {
+  const [busy, setBusy] = useState(false)
+  const [done, setDone] = useState(false)
+  const [error, setError] = useState('')
+  const [show, setShow] = useState(false)
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    const form = new FormData(event.currentTarget)
+    const current = form.get('current'),
+      replacement = form.get('replacement')
+    if (replacement !== form.get('repeat')) return setError('New passwords do not match.')
+    if (current === replacement) return setError('Choose a different password.')
+    setBusy(true)
+    setError('')
+    try {
+      await request('password', { uid: app.user.id, current, replacement })
+      setDone(true)
+    } catch (err) {
+      setError(
+        err.name === 'TimeoutError'
+          ? 'Could not confirm the change. Try signing in with your new password before retrying.'
+          : err.message,
+      )
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <Modal title={done ? 'Password changed' : 'Change password'} onClose={() => !busy && app.close()}>
+      {done ? (
+        <>
+          <p role="status">Your new password is active. You’re signed out on all other devices.</p>
+          <div className="actions">
+            <button className="btn" onClick={app.close}>
+              Done
+            </button>
+          </div>
+        </>
+      ) : (
+        <form onSubmit={submit}>
+          <p>Use 8–128 characters. Other devices will be signed out.</p>
+          <input name="username" type="hidden" autoComplete="username" value={app.user.email} />
+          {[
+            ['current', 'Current password'],
+            ['replacement', 'New password'],
+            ['repeat', 'Confirm new password'],
+          ].map(([name, label]) => (
+            <label className="field" key={name}>
+              {label}
+              <input
+                name={name}
+                type={show ? 'text' : 'password'}
+                autoComplete={name === 'current' ? 'current-password' : 'new-password'}
+                minLength={name === 'current' ? 1 : 8}
+                maxLength={128}
+                required
+              />
+            </label>
+          ))}
+          <label className="show-password">
+            <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} />
+            Show passwords
+          </label>
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <div className="actions">
+            <button type="button" className="btn white" disabled={busy} onClick={app.close}>
+              Cancel
+            </button>
+            <button className="btn" disabled={busy}>
+              {busy ? 'Updating…' : 'Update password'}
+            </button>
+          </div>
+        </form>
+      )}
+    </Modal>
   )
 }

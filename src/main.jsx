@@ -1,4 +1,11 @@
-import { AccountShell, useProgress, LoginModal, AccountButtons, AccountInfo } from './account.jsx'
+import {
+  AccountShell,
+  useProgress,
+  LoginModal,
+  PasswordModal,
+  AccountButtons,
+  AccountInfo,
+} from './account.jsx'
 import React, { useState, useEffect } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -27,7 +34,10 @@ import { stats, makeMock, setNumbers, begin, finish, dateKey, remaining, nextSec
 import { Modal, Tile, Bar } from './ui.jsx'
 import { Dashboard, Subjects, Mocks, ProgressPage, Saved } from './pages.jsx'
 import { Runner, Results, ConfirmTest } from './test.jsx'
+import { ThemeButton, useTheme } from './theme.jsx'
 import './style.css'
+import './theme.css'
+import './exam.css'
 const nav = [
   ['Dashboard', LayoutDashboard],
   ['Syllabus', BookOpen],
@@ -183,6 +193,7 @@ function App({ account, change }) {
     setDrawer(false)
   }, [page])
   const app = {
+    ...useTheme(),
     user: account.user,
     change,
     saving,
@@ -247,6 +258,7 @@ function App({ account, change }) {
                   year: 'numeric',
                 })}
               </div>
+              <ThemeButton app={app} />
               <button
                 className="iconbtn bell"
                 aria-label="Notifications"
@@ -289,6 +301,7 @@ function App({ account, change }) {
         </main>
       </div>
       {['signup', 'login'].includes(dialog) && <LoginModal app={app} mode={dialog} />}
+      {dialog === 'password' && account.user && <PasswordModal app={app} />}
       {dialog === 'exam' && <ExamPicker app={app} />}
       {dialog === 'settings' && <SettingsForm app={app} />}
       {dialog === 'notifications' && (
@@ -436,6 +449,10 @@ function SettingsForm({ app }) {
         <label className="field">
           Daily question goal
           <input name="goal" type="number" required min="1" max="1000" defaultValue={data.goal} />
+        </label>
+        <label className="appearance">
+          <span>Dark mode</span>
+          <input type="checkbox" role="switch" checked={app.dark} onChange={app.toggleTheme} />
         </label>
         <AccountInfo app={app} />
         <div className="actions">

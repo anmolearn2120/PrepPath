@@ -185,7 +185,7 @@ body {
 .btn {
   font-size: 14px;
   font-weight: 650;
-  background: var(--accent);
+  background: var(--solid);
   border: 1px solid transparent;
   color: white;
   min-height: 42px;
@@ -197,16 +197,16 @@ body {
   white-space: nowrap;
 }
 .btn:not(:disabled):hover {
-  background: var(--deep);
+  background: var(--solidHover);
   box-shadow: 0 4px 12px #5c41d332;
   transform: translateY(-1px);
 }
 .btn.white,
 .btn.outline {
   box-shadow: none;
-  background: white;
-  border-color: #dedfea;
-  color: #343954;
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
 }
 .btn.outline {
   color: var(--accent);
@@ -214,7 +214,7 @@ body {
 }
 .btn.white:not(:disabled):hover,
 .btn.outline:not(:disabled):hover {
-  background: #f6f4ff;
+  background: var(--soft);
   color: var(--deep);
   border-color: #bdb0ff;
   box-shadow: none;
@@ -260,7 +260,7 @@ a:hover {
   border-radius: 13px;
 }
 .panel {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 17px;
   padding: 24px;
@@ -284,7 +284,7 @@ a:hover {
   flex-direction: column;
   gap: 27px;
   padding: 0 18px 22px;
-  background: white;
+  background: var(--surface);
   z-index: 10;
   border-right: 1px solid var(--line);
   overflow: auto;
@@ -314,17 +314,17 @@ a:hover {
   gap: 11px;
   min-height: 48px;
   border-radius: 11px;
-  border: 1px solid #e0e1ed;
+  border: 1px solid var(--line);
   font-size: 14px;
   box-shadow: 0 1px 4px #34385306;
 }
 .picker:hover {
-  background: #f8f6ff;
+  background: var(--soft);
   border-color: #c6beef;
 }
 .picker svg:last-child {
   margin-left: auto;
-  color: #74798c;
+  color: var(--body);
 }
 .menuLabel,
 .eyebrow {
@@ -345,17 +345,17 @@ a:hover {
   width: 100%;
   padding: 0 14px;
   border-radius: 10px;
-  color: #555e74;
+  color: var(--body);
   margin-bottom: 5px;
   white-space: nowrap;
 }
 .navItem:hover,
 .examList button:hover,
 .noticeItem:hover {
-  background: #f7f7fd;
+  background: var(--raised);
 }
 .navItem.current {
-  background: #efecff;
+  background: var(--soft);
   color: var(--deep);
   font-weight: 680;
 }
@@ -373,7 +373,7 @@ a:hover {
 .goal {
   width: 100%;
   border-radius: 14px;
-  background: #f5f3ff;
+  background: var(--soft);
   padding: 17px 16px;
   display: block;
   margin-bottom: 22px;
@@ -395,7 +395,7 @@ a:hover {
 .goal p {
   font-size: 13px;
   margin: 13px 0 8px;
-  color: #75748c;
+  color: var(--body);
 }
 .goal b {
   color: var(--ink);
@@ -404,7 +404,7 @@ a:hover {
   background: #e3dcff;
 }
 .goal:hover {
-  background: #efebff;
+  background: var(--soft);
 }
 .sidebarBottom .navItem {
   margin-bottom: 0;
@@ -413,7 +413,7 @@ a:hover {
   margin-left: var(--side);
 }
 .top {
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .topInner,
@@ -440,7 +440,7 @@ a:hover {
   font-size: 14px;
   font-weight: 500;
   gap: 9px;
-  color: #646b80;
+  color: var(--body);
 }
 .date:after {
   content: '';
@@ -451,13 +451,13 @@ a:hover {
 }
 .bell {
   position: relative;
-  color: #495067;
+  color: var(--body);
 }
 .bell i {
   position: absolute;
   width: 10px;
   height: 10px;
-  background: var(--accent);
+  background: var(--solid);
   border: 2px solid white;
   border-radius: 50%;
   right: 6px;
@@ -472,9 +472,7 @@ a:hover {
 .avatar:hover {
   box-shadow: 0 0 0 3px #e7e2ff;
 }
-.hamburger,
-.mobilePalette,
-.mobileBottom {
+.hamburger {
   display: none;
 }
 .main {
@@ -521,7 +519,7 @@ a:hover {
 }
 .hero p {
   font-size: 15px;
-  color: #565771;
+  color: var(--body);
   margin-top: 8px;
 }
 .wave {
@@ -541,8 +539,8 @@ a:hover {
 }
 .hero .white {
   border-color: #dfdaf7;
-  color: #5744c8;
-  background: #ffffffef;
+  color: var(--deep);
+  background: var(--surface);
 }
 .hero .btn:not(.white) {
   box-shadow: 0 3px 7px #6247dc21;
@@ -642,17 +640,17 @@ a:hover {
 .testLine,
 .topic,
 .noticeItem + .noticeItem {
-  border-top: 1px solid #eff0f6;
+  border-top: 1px solid var(--line);
 }
 .pct {
   font-size: 13px;
-  color: #535c73;
+  color: var(--body);
   font-weight: 650;
 }
 .bar {
   height: 6px;
   width: 100%;
-  background: #eff0f6;
+  background: var(--line);
   border-radius: 8px;
   overflow: hidden;
 }
@@ -709,7 +707,7 @@ a:hover {
 .tabs {
   display: flex;
   gap: 6px;
-  background: #edeef7;
+  background: var(--raised);
   border-radius: 11px;
   padding: 5px;
   width: fit-content;
@@ -718,7 +716,7 @@ a:hover {
 }
 .tabs button {
   padding: 9px 18px;
-  color: #656980;
+  color: var(--body);
   border-radius: 8px;
   white-space: nowrap;
   font-weight: 610;
@@ -726,7 +724,7 @@ a:hover {
 }
 .tabs button.selected {
   color: var(--deep);
-  background: white;
+  background: var(--surface);
   box-shadow: 0 1px 4px #28204a0c;
 }
 .summary .bar {
@@ -835,8 +833,8 @@ select,
   align-items: center;
   gap: 9px;
   min-height: 41px;
-  border: 1px solid #dfe1eb;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   border-radius: 9px;
   font-size: 14px;
   padding: 0 11px;
@@ -896,16 +894,16 @@ select:focus,
 }
 .tag.finished,
 .tag.correct {
-  background: #e0f8ed;
-  color: #12815d;
+  background: var(--positive);
+  color: var(--success);
 }
 .tag.incorrect {
-  background: #fff0f1;
-  color: #c34049;
+  background: var(--negative);
+  color: var(--danger);
 }
 .tag.skipped {
   color: var(--muted);
-  background: #edf0f5;
+  background: var(--raised);
 }
 .week {
   display: flex;
@@ -927,18 +925,18 @@ select:focus,
   width: 34px;
   height: 34px;
   margin-top: 9px;
-  background: #f3f3fb;
-  color: #424763;
+  background: var(--raised);
+  color: var(--body);
 }
 .week .on {
-  background: var(--accent);
+  background: var(--solid);
   color: white;
 }
 .note {
-  background: #f6f5fc;
+  background: var(--raised);
   border-radius: 12px;
   padding: 14px 16px;
-  color: #646580;
+  color: var(--body);
   font-size: 13px;
 }
 .note + .link {
@@ -1058,85 +1056,29 @@ select:focus,
 }
 .scoreRules span:first-child,
 .results > div:nth-child(2) b {
-  color: #0d9666;
+  color: var(--success);
 }
 .scoreRules span:nth-child(2),
 .results > div:nth-child(3) b,
 .red,
 .error {
-  color: #c23b46;
+  color: var(--danger);
 }
 .instructions {
   font-size: 14px;
   padding-left: 19px;
   margin-block: 20px;
-  color: #484d66;
+  color: var(--body);
   line-height: 1.55;
 }
 .instructions li + li {
   margin-top: 7px;
 }
-.testing {
-  min-height: 100vh;
-}
-.testHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 5vw;
-  background: white;
-  border-bottom: 1px solid var(--line);
-  gap: 12px;
-  position: sticky;
-  top: 0;
-  z-index: 4;
-}
-.testHeader strong {
-  font-size: 17px;
-}
-.testHeader p {
-  font-size: 13px;
-}
-.clock {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--soft);
-  padding: 9px 15px;
-  color: var(--deep);
-  font-weight: 720;
-  font-size: 18px;
-  border-radius: 10px;
-  font-variant-numeric: tabular-nums;
-}
-.clock.red {
-  color: #c13a4a;
-  background: #fff0f1;
-}
-.examMain {
-  padding: 27px 30px 55px;
-  max-width: 1270px;
-  margin: auto;
-}
-.testStatus span {
-  font-size: 14px;
-  color: var(--muted);
-}
-.testStatus {
-  margin-bottom: 13px;
-}
-.examGrid {
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 310px;
-  gap: 23px;
-  align-items: start;
-}
 .question {
   font-size: 17px;
   line-height: 1.65;
   font-weight: 510;
-  color: #242943;
+  color: var(--ink);
   margin: 21px 0;
 }
 .content {
@@ -1193,7 +1135,7 @@ select:focus,
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  border: 1px solid #dfe2eb;
+  border: 1px solid var(--line);
   font-size: 16px;
   padding: 12px 15px;
   gap: 15px;
@@ -1210,8 +1152,8 @@ select:focus,
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  color: #555d79;
-  background: #f3f5fa;
+  color: var(--body);
+  background: var(--raised);
 }
 .option .content {
   flex: 1;
@@ -1220,91 +1162,16 @@ button.option:hover {
   border-color: #c3b9fe;
 }
 .option.picked {
-  background: #f6f4ff;
+  background: var(--soft);
   border-color: var(--accent);
 }
 .picked .letter {
-  background: var(--accent);
+  background: var(--solid);
   color: white;
-}
-.questionTools {
-  margin: 24px 0;
-}
-.nextRow {
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.palette {
-  position: sticky;
-  top: 104px;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding: 21px;
-}
-.navNumbers {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 9px;
-  max-height: 39vh;
-  overflow: auto;
-  padding: 3px;
-}
-.navNumbers button {
-  height: 37px;
-  position: relative;
-  background: #f4f5fa;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #65687c;
-}
-.navNumbers .current {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-  color: var(--accent);
-}
-.navNumbers .answered {
-  background: #d9f6ea;
-  color: #137452;
-}
-.navNumbers .flagged:before {
-  content: '';
-  position: absolute;
-  right: 2px;
-  top: 2px;
-  border-radius: 50%;
-  height: 8px;
-  width: 8px;
-  background: #ff9720;
-}
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  font-size: 12px;
-}
-.legend span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.legend span:before {
-  content: '';
-  width: 11px;
-  height: 11px;
-  border-radius: 4px;
-  background: #e8eaf2;
-}
-.legend span:first-child:before {
-  background: #a5eccd;
-}
-.legend span:last-child:before {
-  background: #ff9720;
 }
 .results > div.score {
   padding: 18px 10px;
-  background: #f4f1ff;
+  background: var(--soft);
   border-radius: 14px;
   flex: 1.2;
   color: var(--deep);
@@ -1346,15 +1213,15 @@ button.option:hover {
   gap: 7px;
   font-weight: 650;
   font-size: 13px;
-  color: #178559;
+  color: var(--success);
 }
 .incorrect .indicator {
-  color: #bb3e47;
+  color: var(--danger);
 }
 .source {
   margin-top: 16px;
   font-size: 13px;
-  color: #59617a;
+  color: var(--body);
 }
 .source a {
   font-size: 12px;
@@ -1586,31 +1453,6 @@ button.option:hover {
     background-size: 64% 100%;
     background-position: right center;
   }
-  .testing .examGrid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .examMain {
-    padding: 20px;
-  }
-  .palette {
-    display: none;
-    position: static;
-  }
-  .palette.show {
-    display: flex;
-    grid-row: 1;
-  }
-  .navNumbers {
-    grid-template-columns: repeat(auto-fill, minmax(41px, 1fr));
-  }
-  .mobilePalette {
-    display: inline-flex;
-  }
-  .mobileBottom {
-    display: flex;
-    justify-content: center;
-    margin-top: 20px;
-  }
 }
 @media (max-width: 760px) {
   :root {
@@ -1737,25 +1579,6 @@ button.option:hover {
   .week b {
     width: 33px;
     height: 33px;
-  }
-  .testHeader {
-    padding: 13px 16px;
-  }
-  .testHeader strong {
-    font-size: 15px;
-  }
-  .testHeader p {
-    font-size: 12px;
-  }
-  .testHeader img {
-    display: none;
-  }
-  .testHeader .flex {
-    gap: 6px;
-  }
-  .testHeader .clock {
-    font-size: 15px;
-    padding: 7px 9px;
   }
   .tabs button {
     padding: 8px 13px;
@@ -1973,25 +1796,6 @@ button.option:hover {
     font-size: 12px;
     gap: 12px;
   }
-  .examMain {
-    padding: 16px 13px;
-  }
-  .testHeader {
-    padding-inline: 14px;
-  }
-  .testHeader strong {
-    font-size: 13px;
-  }
-  .testHeader p {
-    font-size: 11px;
-  }
-  .testStatus span {
-    font-size: 12px;
-  }
-  .testStatus {
-    font-size: 14px;
-  }
-  .questionPanel,
   .reviewCard {
     padding: 15px;
   }
@@ -2009,9 +1813,6 @@ button.option:hover {
     height: 26px;
     font-size: 13px;
   }
-  .questionPanel .flex {
-    gap: 6px;
-  }
   .results {
     padding: 13px 8px;
     gap: 4px;
@@ -2021,12 +1822,6 @@ button.option:hover {
   }
   .results b {
     font-size: 18px;
-  }
-  .questionTools .link {
-    font-size: 12px;
-  }
-  .nextRow .btn {
-    padding-inline: 10px;
   }
   .testStats b {
     font-size: 17px;
@@ -2074,9 +1869,6 @@ button.option:hover {
   .week b {
     width: 25px;
     height: 25px;
-  }
-  .testHeader .clock svg {
-    display: none;
   }
   .tabs button {
     padding: 8px 6px;
@@ -2153,7 +1945,7 @@ button.option .content img {
   font-weight: 700;
 }
 .userChip:hover {
-  background: var(--deep);
+  background: var(--solidHover);
 }
 .accountArt {
   background: #eeeaff url(/trail.png) right center/auto 100% no-repeat;
@@ -2173,7 +1965,7 @@ button.option .content img {
 }
 .accountInfo {
   justify-content: space-between;
-  background: #f6f4ff;
+  background: var(--soft);
   border-radius: 12px;
   padding: 14px;
 }
@@ -2245,7 +2037,7 @@ button.option .content img {
   }
   .accountArt {
     background-size: 64% 100%;
-    background-color: #ece7ff;
+    background-color: var(--raised);
   }
   .top h1 {
     font-size: 18px;
@@ -2281,8 +2073,8 @@ button.option .content img {
   font-size: 13px;
 }
 .setButtons .taken {
-  background: #eefff7;
-  color: #157b59;
+  background: var(--positive);
+  color: var(--success);
   border-color: #b6ebd5;
 }
 .setButtons small {
@@ -2304,7 +2096,7 @@ button.option .content img {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
-  background: #f8f8fd;
+  background: var(--raised);
   border-radius: 14px;
   padding: 18px 22px;
   margin: 18px 0 0;
@@ -2318,7 +2110,7 @@ button.option .content img {
 .analysis p,
 .analysisMetrics span {
   font-size: 13px;
-  color: #646c85;
+  color: var(--body);
   line-height: 1.4;
 }
 .analysisMetrics b {
@@ -2366,7 +2158,7 @@ button.option .content img {
   flex: none;
 }
 .focus {
-  background: #f4f2ff;
+  background: var(--soft);
   border-radius: 14px;
   padding: 17px 20px;
   margin-top: 18px;
@@ -2477,7 +2269,7 @@ button.option .content img {
 }
 .trendBars button:last-child .chartColumn,
 .trendBars button:hover .chartColumn {
-  background: var(--accent);
+  background: var(--solid);
 }
 .trendBars strong,
 .trendBars small {
@@ -2536,7 +2328,7 @@ button.option .content img {
   max-width: 94vw;
   max-height: 80dvh;
   overflow: auto;
-  background: white;
+  background: var(--surface);
 }
 .zoomScroll img {
   display: block;

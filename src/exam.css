@@ -1,0 +1,706 @@
+/* SSC-style computer-based test. Keep the controls visible while the question scrolls. */
+.cbt {
+  --blue: #106ba9;
+  --tint: #e6f3ff;
+  --border: #c4d4e3;
+  --answer: #135d99;
+  background: var(--surface);
+  color: var(--ink);
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: Arial, sans-serif;
+}
+[data-theme='dark'] .cbt {
+  --blue: #196da9;
+  --tint: #182b43;
+  --border: #374964;
+  --answer: #86ccff;
+}
+.cbtHeader,
+.cbtBrand,
+.cbtLinks,
+.cbtStrip,
+.cbtTimer,
+.cbtTabs,
+.cbtMeta,
+.cbtMarks,
+.cbtElapsed,
+.cbtSizes,
+.cbtActions,
+.cbtProfile,
+.cbtSideTitle,
+.cbtSideActions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.cbtHeader {
+  gap: 20px;
+  background: #142e4e;
+  color: #fff;
+  padding: 10px 20px;
+  font-family: DM, Arial, sans-serif;
+}
+.cbtBrand {
+  gap: 10px;
+  font:
+    bold 19px Jakarta,
+    sans-serif;
+  border-right: 1px solid #ffffff45;
+  padding-right: 20px;
+}
+.cbtBrand img {
+  background: white;
+  border-radius: 7px;
+  padding: 3px;
+}
+.cbtName {
+  min-width: 0;
+}
+.cbtName strong,
+.cbtName span,
+.cbtProfile strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cbtName span {
+  font-size: 13px;
+  color: #c8ddf6;
+}
+.cbtLinks {
+  margin-left: auto;
+  gap: 5px;
+}
+.cbtLinks button {
+  color: #fff;
+  gap: 7px;
+  font-weight: 560;
+  font-size: 14px;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: 4px;
+}
+.cbtLinks button:hover {
+  background: #ffffff24;
+  color: white;
+}
+.cbtBody {
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 318px;
+  grid-template-rows: minmax(0, 1fr);
+}
+.cbt .questionPanel,
+.cbtSide {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.cbtStrip {
+  padding: 8px 20px;
+  gap: 12px;
+}
+.cbtTimer {
+  margin-left: auto;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cbtTimer b {
+  font-size: 18px;
+}
+.cbtTimer.urgent {
+  color: var(--danger);
+}
+.cbtTabs {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  background: var(--raised);
+  border-block: 1px solid var(--border);
+}
+.cbtTabs button {
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  border-right: 1px solid var(--border);
+}
+.cbtTabs button:disabled {
+  opacity: 1;
+  color: var(--body);
+}
+.cbtTabs button:hover:enabled {
+  background: var(--tint);
+}
+.cbtTabs button[aria-current],
+.cbtTabs button[aria-current]:hover:enabled {
+  color: white;
+  background: var(--blue);
+}
+.cbtTabs button:focus-visible {
+  outline-offset: -3px;
+}
+.cbtMeta {
+  gap: 13px;
+  border-bottom: 1px solid var(--border);
+  min-height: 48px;
+  padding: 6px 17px 6px 20px;
+  font-size: 15px;
+}
+.cbtMeta strong {
+  margin-right: auto;
+}
+.cbtMeta .iconbtn {
+  border-radius: 4px;
+  width: 30px;
+  height: 30px;
+}
+.cbtMarks,
+.cbtElapsed {
+  gap: 5px;
+  color: var(--body);
+  font-size: 13px;
+}
+.cbtMarks b {
+  border-radius: 3px;
+  padding: 3px 6px;
+  background: var(--positive);
+  color: var(--success);
+}
+.cbtMarks b + b {
+  background: var(--negative);
+  color: var(--danger);
+}
+.cbtElapsed {
+  font-variant-numeric: tabular-nums;
+}
+.cbtSizes button {
+  height: 28px;
+  width: 33px;
+  border: 1px solid var(--border);
+  font-weight: 600;
+  font-size: 13px;
+  border-radius: 4px 0 0 4px;
+}
+.cbtSizes button + button {
+  border-left: 0;
+  border-radius: 0 4px 4px 0;
+}
+.cbtSizes button:hover:enabled {
+  background: var(--tint);
+}
+.cbtFlag {
+  color: var(--accent);
+}
+.cbtScroll {
+  padding: 0 clamp(18px, 2vw, 36px) 22px;
+  overflow: auto;
+  flex: 1;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+.cbtScroll .question,
+.cbtScroll .option {
+  font-size: var(--font);
+  font-weight: 400;
+}
+.cbtScroll .question {
+  margin: 23px 0;
+}
+.cbtScroll .content img {
+  zoom: var(--scale);
+}
+.cbtScroll .options {
+  gap: 6px;
+}
+.cbtScroll .option {
+  min-height: 44px;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 4px;
+  border-color: transparent;
+}
+.cbtScroll .option i {
+  border-radius: 50%;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--body);
+  padding: 3px;
+}
+.cbtNumber {
+  color: var(--body);
+}
+.cbtScroll .option:hover,
+.cbtScroll .picked {
+  background: var(--tint);
+  border-color: var(--border);
+}
+.cbtScroll .picked {
+  border-color: var(--answer);
+}
+.cbtScroll .picked i {
+  border: 2px solid var(--answer);
+  background: var(--answer);
+  background-clip: content-box;
+}
+.cbtActions,
+.cbtSideActions {
+  gap: 9px;
+  padding: 13px 15px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+.cbtGap {
+  flex: 1;
+}
+.cbtBtn {
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 40px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 14px;
+  gap: 6px;
+  background: var(--surface);
+}
+.cbtBtn:enabled:hover {
+  background: var(--tint);
+  border-color: var(--answer);
+}
+.cbtBtn.cbtPrimary {
+  color: white;
+  background: var(--blue);
+  border-color: var(--blue);
+}
+.cbtBtn.cbtPrimary:hover {
+  background: #075b95;
+}
+.cbtSide {
+  background: var(--tint);
+  border-left: 1px solid var(--border);
+}
+.cbtProfile {
+  padding: 12px 15px;
+  gap: 13px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.cbtProfile img {
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.cbtProfile div {
+  min-width: 0;
+}
+.cbtProfile small {
+  display: block;
+  color: var(--body);
+  margin-bottom: 3px;
+}
+.cbtLegend {
+  display: grid;
+  grid-template-columns: 1fr 1.13fr;
+  gap: 10px 7px;
+  padding: 16px 12px;
+  font-size: 13px;
+  background: var(--surface);
+}
+.cbtLegend > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cbtLegend > div:last-child {
+  grid-column: 1/-1;
+}
+.cbtBadge {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  isolation: isolate;
+  width: 40px;
+  height: 34px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.cbtBadge:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 4px;
+  z-index: -1;
+}
+.cbtBadge.fresh {
+  color: #24364b;
+}
+.cbtBadge.fresh:before {
+  border: 1px solid #a4b3c2;
+  background: linear-gradient(white, #e1e6eb);
+}
+.cbtBadge.answered:before {
+  background: linear-gradient(#239449, #137538);
+  clip-path: polygon(0 25%, 25% 0, 75% 0, 100% 25%, 100% 100%, 0 100%);
+}
+.cbtBadge.blank:before {
+  background: linear-gradient(#e05230, #c23325);
+  clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 100%, 25% 100%, 0 75%);
+}
+.cbtBadge:is(.marked, .both):before {
+  background: linear-gradient(#995ccf, #613599);
+  border-radius: 50%;
+  aspect-ratio: 1;
+  margin: auto;
+}
+.cbtBadge.both:after {
+  content: '✓';
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 13px;
+  height: 13px;
+  background: #0d8539;
+  color: white;
+  border: 1px solid white;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.cbtLegend .cbtBadge.both:after {
+  width: 11px;
+  height: 11px;
+  font-size: 10px;
+}
+.cbtLegend .cbtBadge {
+  width: 31px;
+  height: 27px;
+  font-size: 13px;
+}
+.cbtSideTitle {
+  background: var(--blue);
+  color: white;
+  padding: 10px 14px;
+  gap: 8px;
+  justify-content: space-between;
+}
+.cbtSideTitle span {
+  font-size: 13px;
+}
+.cbtChoose {
+  font-weight: 600;
+  font-size: 14px;
+  padding: 14px 15px 6px;
+}
+.navNumbers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  justify-items: center;
+  align-content: start;
+  gap: 13px 6px;
+  overflow: auto;
+  flex: 1;
+  padding: 9px 13px 14px;
+  scroll-padding: 10px;
+  min-height: 0;
+}
+.navNumbers button:hover {
+  filter: brightness(0.94);
+}
+.navNumbers button[aria-current] {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+.cbtSideActions button {
+  flex: 1;
+  white-space: nowrap;
+}
+.cbtSideActions {
+  background: var(--tint);
+}
+.cbtMenu,
+.cbtMobileSubmit,
+.cbtShade {
+  display: none;
+}
+.cbtPreview {
+  display: flex;
+  align-items: baseline;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.cbtPreview button {
+  flex-shrink: 0;
+}
+.cbtSummary {
+  font-size: 13px;
+  overflow: auto;
+  margin-top: 18px;
+}
+.cbtSummary > div {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 0.85fr;
+  gap: 6px;
+  min-width: 312px;
+  border-bottom: 1px solid var(--line);
+  padding: 9px 5px;
+  text-align: center;
+}
+.cbtSummary > div:first-child {
+  background: var(--raised);
+}
+.cbtSummary > div > :first-child {
+  text-align: left;
+}
+@media (max-width: 1100px) {
+  .cbtBody {
+    grid-template-columns: minmax(0, 1fr) 290px;
+  }
+  .cbtActions,
+  .cbtSideActions {
+    gap: 5px;
+    padding-inline: 9px;
+  }
+  .cbtBtn {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+  .cbtLegend {
+    font-size: 12px;
+  }
+}
+@media (max-width: 920px) {
+  .cbtBody {
+    display: flex;
+  }
+  .cbt .questionPanel {
+    flex: 1;
+  }
+  .cbtSide {
+    display: none;
+  }
+  .cbtSide.opened {
+    position: fixed;
+    inset: 0 0 0 auto;
+    display: flex;
+    width: min(335px, 94vw);
+    z-index: 16;
+    box-shadow: -12px 0 40px #03142733;
+  }
+  .cbtShade {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background: #08122585;
+  }
+  .cbtMenu {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    color: var(--answer);
+    font-size: 14px;
+    font-weight: 600;
+    min-height: 32px;
+    padding-inline: 5px;
+  }
+  .cbtStrip > strong {
+    display: none;
+  }
+  .cbtTimer {
+    margin-left: 0;
+  }
+  .cbtMobileSubmit {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--tint);
+    font-size: 13px;
+    padding: 3px 14px calc(3px + env(safe-area-inset-bottom));
+  }
+  .cbtMobileSubmit button {
+    color: var(--answer);
+    font-weight: 600;
+    min-height: 34px;
+  }
+  .cbtMobileSubmit span {
+    margin-right: auto;
+  }
+  .cbtActions {
+    padding-block: 9px;
+  }
+  .cbtLinks span {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .cbtHeader {
+    gap: 4px;
+    padding: 7px 10px 7px 14px;
+  }
+  .cbtBrand,
+  .cbtElapsed,
+  .cbtMarks > span {
+    display: none;
+  }
+  .cbtLinks {
+    gap: 0;
+  }
+  .cbtLinks button {
+    min-width: 34px;
+    padding: 0 6px;
+  }
+  .cbtName {
+    font-size: 14px;
+  }
+  .cbtName span {
+    font-size: 12px;
+  }
+  .cbtStrip {
+    padding: 3px 10px 3px 14px;
+    gap: 5px;
+  }
+  .cbtTimer {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .cbtTimer b {
+    font-size: 16px;
+  }
+  .cbtTabs button {
+    min-height: 36px;
+    font-size: 13px;
+    padding: 6px 12px;
+  }
+  .cbtMeta {
+    padding: 3px 8px 3px 14px;
+    gap: 8px;
+    font-size: 14px;
+    min-height: 43px;
+  }
+  .cbtMarks {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .cbtSizes button {
+    width: 29px;
+  }
+  .cbtScroll {
+    padding-inline: 14px;
+  }
+  .cbtScroll .question {
+    margin-block: 16px;
+  }
+  .cbtScroll .option {
+    gap: 7px;
+    padding: 7px;
+  }
+  .cbtScroll .options {
+    gap: 3px;
+  }
+  .cbtActions {
+    display: grid;
+    grid-template-columns: 1.24fr 1fr;
+    gap: 7px;
+  }
+  .cbtBtn {
+    padding: 6px 4px;
+    min-height: 38px;
+  }
+  .cbtGap {
+    display: none;
+  }
+}
+@media (max-width: 365px) {
+  .cbtMeta {
+    gap: 4px;
+    font-size: 13px;
+    padding-inline: 8px;
+  }
+  .cbtMarks b {
+    padding: 3px;
+  }
+  .cbtMobileSubmit {
+    font-size: 12px;
+    gap: 7px;
+    padding-inline: 10px;
+  }
+  .cbtTimer svg {
+    display: none;
+  }
+  .cbtBtn {
+    font-size: 12px;
+  }
+}
+@media (max-height: 620px) {
+  .cbtProfile {
+    padding-block: 5px;
+  }
+  .cbtProfile img {
+    height: 35px;
+    width: 35px;
+  }
+  .cbtLegend {
+    gap: 4px;
+    padding: 6px 12px;
+  }
+  .cbtHeader,
+  .cbtActions,
+  .cbtSideActions,
+  .cbtStrip {
+    padding-block: 4px;
+  }
+  .cbtChoose {
+    display: none;
+  }
+  .cbtMeta {
+    min-height: 34px;
+    padding-block: 1px;
+  }
+  .cbtTabs button {
+    min-height: 32px;
+    padding-block: 5px;
+  }
+}
+@media (max-height: 495px) and (orientation: landscape) {
+  .cbtProfile,
+  .cbtLegend,
+  .cbtSideTitle {
+    display: none;
+  }
+  .cbtHeader {
+    padding-block: 1px;
+  }
+  .cbtName span {
+    display: none;
+  }
+  .cbtScroll .question {
+    margin-block: 9px;
+  }
+  .cbtActions {
+    display: flex;
+    gap: 5px;
+    justify-content: space-between;
+  }
+  .cbtBtn {
+    font-size: 12px;
+    min-height: 33px;
+  }
+}

@@ -17,11 +17,12 @@ Open [PrepPath](http://localhost:3000). The [deployment and test guide](DEPLOYME
 
 ## Using the app
 
-- Tick off chapters in Syllabus or Subjects. Completion is tracked separately by exam and stage. The dashboard percentage covers the first stage. Other stage percentages appear under Syllabus.
-- Start a chapter mock, subject mock, mixed full-length mock or archived paper from Mock Tests. Every chapter and sectional set has 25 questions. Quantitative Aptitude and elementary Statistics & Probability each have three sets per chapter. Other objective subjects have two. Retakes keep the same questions. Sets for different test types or exams may overlap.
-- Click a question diagram to enlarge it. Tap an option to select it, then use Save & next. The timer continues when the tab is closed. An expired test is scored on returning.
+- Open a subject in Syllabus or Subjects and use Add chapter to track extra topics. You can rename personal chapters without losing completion, or remove them along with their check marks. Personal chapters do not create new practice sets. Completion is tracked separately by exam and stage. The dashboard percentage covers the first stage. Other stage percentages appear under Syllabus.
+- Start a chapter mock, subject mock, mixed full-length mock or archived paper from Mock Tests. Every built-in chapter and sectional set has 25 questions. Quantitative Aptitude and elementary Statistics & Probability each have three sets per chapter. Other objective subjects have two. Retakes keep the same questions. Sets for different test types or exams may overlap.
+- The moon and sun buttons switch between dark and light mode, including during a test. The preference stays in this browser.
+- Click a question diagram to enlarge it. Tap an option to select it, then use Save & next. Open Questions on mobile to see the numbered palette. Mark for Review & Next flags an item, and the flag icon removes the mark. Selected answers count even when flagged. Question paper lists the questions available in the current section or test. The timer continues when the tab is closed. An expired test is scored on returning.
 - After submission, review every correct choice including skipped questions. Filter by outcome and subject. Review original practice questions and links to source PDFs for past questions. Mock analysis shows time per question, negative marks, subject accuracy, weak chapters and changes on retake. My Progress shows the most recent eight attempts with filters for accuracy and attempt rate.
-- Guests save progress in this browser. Sign up to transfer guest progress and sync attempts, active mocks, bookmarks and completed chapters across devices. Passwords are salted and hashed with scrypt. Sign-in uses an HTTP-only cookie. Concurrent updates from stale tabs are rejected to protect newer progress.
+- Guests save progress in this browser. Sign up to transfer guest progress and sync attempts, active mocks, bookmarks and completed chapters across devices. To change your password, open Account settings and choose Change password. This requires your current password and signs out other sessions. Passwords are salted and hashed with scrypt. Sign-in uses an HTTP-only cookie. Concurrent updates from stale tabs are rejected to protect newer progress.
 
 ## SSC CGL practice
 

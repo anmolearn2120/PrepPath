@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#6350e9" />
     <link rel="icon" href="/logo.svg" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('prepPath.theme') === 'dark' ? 'dark' : 'light'
+      } catch {}
+    </script>
     <title>PrepPath · SSC Exam Preparation</title>
   </head>
   <body style="margin: 0">

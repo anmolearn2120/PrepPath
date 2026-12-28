@@ -52,6 +52,7 @@ Then run these in another terminal.
 ```sh
 TEST_URL=http://127.0.0.1:3100 npm run e2e
 TEST_URL=http://127.0.0.1:3100 npm run test:accounts
+TEST_URL=http://127.0.0.1:3100 npm run test:features
 npm run offline
 npm run check:offline
 ```

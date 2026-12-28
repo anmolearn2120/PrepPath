@@ -14,6 +14,8 @@ import {
   initial,
   stats,
   topicKey,
+  chapterList,
+  questionState,
   pool,
 } from '../src/engine.js'
 import { exams, subjects, stages } from '../src/syllabus.js'
@@ -240,4 +242,44 @@ test('Current CGL archive uses the exam cycle, timed sections and the Tier II ke
   const attempt = begin(second)
   attempt.answers[0] = 3
   assert.equal(finish(attempt).score, 3)
+})
+
+test('Personal chapters use stable keys and stay inside one exam, stage and subject', () => {
+  const chapter = {
+    exam: initial.exam,
+    stage: 'Tier I',
+    subject: 'q',
+    id: 'custom-' + '1'.repeat(32),
+    name: 'My topic',
+  }
+  const original = progress(initial, chapter.stage, chapter.subject)
+  const state = {
+    ...initial,
+    customChapters: [chapter],
+    completed: [topicKey(initial.exam, chapter.stage, 'q', chapter.id)],
+  }
+  assert.equal(progress(state).total, progress(initial).total + 1)
+  assert.equal(stats(state).done, 1)
+  assert.equal(progress(state, chapter.stage, 'q').total, original.total + 1)
+  assert.equal(chapterList(state, chapter.stage, 'q')[0].name, 'My topic')
+  const renamed = { ...state, customChapters: [{ ...chapter, name: 'New topic' }] }
+  assert.deepEqual(progress(renamed), progress(state))
+  for (const [exam, stage, subject] of [
+    [initial.exam, 'Tier II', 'q'],
+    ['SSC CHSL', 'Tier I', 'q'],
+    [initial.exam, 'Tier I', 'r'],
+  ]) {
+    assert.deepEqual(
+      progress({ ...state, exam }, stage, subject),
+      progress({ ...initial, exam }, stage, subject),
+    )
+  }
+  assert.deepEqual(progress({ ...state, customChapters: undefined }), progress(initial))
+})
+test('Question palette distinguishes unvisited, skipped, answered and both review states', () => {
+  const a = { answers: { 2: 0, 4: 3 }, flags: [3, 4], index: 1, durations: { 5: 0 } }
+  assert.deepEqual(
+    [0, 1, 2, 3, 4, 5].map((i) => questionState(a, i)),
+    ['fresh', 'blank', 'answered', 'marked', 'both', 'blank'],
+  )
 })

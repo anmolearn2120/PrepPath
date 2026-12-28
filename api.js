@@ -76,6 +76,30 @@ async function input(req) {
   } catch {}
   fail(400, 'Invalid JSON request.')
 }
+function validChapters(list) {
+  if (list === undefined) return true // Older accounts and guest progress
+  const ids = new Set()
+  if (!Array.isArray(list)) return false
+  for (const t of list) {
+    if (
+      !t ||
+      typeof t.id !== 'string' ||
+      !/^custom-[a-f0-9]{32}$/.test(t.id) ||
+      ids.has(t.id) ||
+      typeof t.name !== 'string' ||
+      !t.name.trim() ||
+      t.name.length > 100 ||
+      typeof t.exam !== 'string' ||
+      !Object.hasOwn(exams, t.exam) ||
+      typeof t.stage !== 'string' ||
+      !Object.hasOwn(exams[t.exam].stages, t.stage) ||
+      !exams[t.exam].stages[t.stage].includes(t.subject)
+    )
+      return false
+    ids.add(t.id)
+  }
+  return true
+}
 function validProgress(d) {
   const strings = (list) =>
     Array.isArray(list) && list.every((i) => typeof i === 'string' && i.length < 256)
@@ -102,6 +126,7 @@ function validProgress(d) {
     d.goal < 1 ||
     d.goal > 1000 ||
     !strings(d.completed) ||
+    !validChapters(d.customChapters) ||
     !strings(d.days) ||
     !strings(d.saved) ||
     !Array.isArray(d.sessions) ||
@@ -152,6 +177,17 @@ export async function api(req, res, path) {
       cookie('', 0)
       return send(res, 200, { user: null })
     }
+    async function startSession(user) {
+      const fresh = random()
+      await sessions.insertOne({
+        _id: tokenHash(fresh),
+        userId: user._id,
+        credentials: user.credentials ?? 0,
+        expires: new Date(Date.now() + sessionLife * 1000),
+      })
+      if (token) await sessions.deleteOne({ _id: tokenHash(token) })
+      cookie(fresh)
+    }
     if (path === 'api/login' || path === 'api/signup') {
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
       if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
@@ -179,33 +215,59 @@ export async function api(req, res, path) {
         if (!user || !timingSafeEqual(actual, Buffer.from(user.hash, 'hex')))
           fail(401, 'Incorrect email or password.')
       }
-      const fresh = random()
-      await sessions.insertOne({
-        _id: tokenHash(fresh),
-        userId: user._id,
-        expires: new Date(Date.now() + sessionLife * 1000),
-      })
-      if (token) await sessions.deleteOne({ _id: tokenHash(token) })
-      cookie(fresh, sessionLife)
+      await startSession(user)
       return send(res, 200, profile(user))
     }
     const session =
       token && (await sessions.findOne({ _id: tokenHash(token), expires: { $gt: new Date() } }))
+    // An outstanding login validated with the old password must not outlive a password change.
+    const identity = session && {
+      _id: session.userId,
+      credentials: session.credentials || { $in: [0, null] },
+    }
     if (isRead) {
       const user =
-        session &&
-        (await users.findOne(
-          { _id: session.userId },
-          { projection: { data: 1, revision: 1, email: 1 } },
-        ))
+        session && (await users.findOne(identity, { projection: { data: 1, revision: 1, email: 1 } }))
       return send(res, 200, user ? profile(user) : { user: null })
     }
     if (!session || body.uid !== String(session.userId))
       fail(401, 'Session changed or expired. Sign in again.')
+    if (path === 'api/password') {
+      limit('password:' + session.userId, 6)
+      const { current, replacement } = body
+      if (
+        typeof current !== 'string' ||
+        current.length > 128 ||
+        typeof replacement !== 'string' ||
+        replacement.length < 8 ||
+        replacement.length > 128
+      )
+        fail(400, 'Use 8–128 characters for your new password.')
+      if (replacement === current) fail(400, 'Choose a different password.')
+      const user = await users.findOne(identity, { projection: { salt: 1, hash: 1, credentials: 1 } })
+      if (!user) fail(401, 'Sign in again to change your password.')
+      const actual = await passwordHash(current, user.salt)
+      if (!timingSafeEqual(actual, Buffer.from(user.hash, 'hex')))
+        fail(400, 'Current password is incorrect.')
+      const salt = random()
+      const hash = (await passwordHash(replacement, salt)).toString('hex')
+      const changed = await users.updateOne(
+        { ...identity, hash: user.hash },
+        { $set: { salt, hash }, $inc: { credentials: 1 } },
+      )
+      if (!changed.matchedCount) fail(409, 'Your password changed. Sign in again.')
+      const version = (user.credentials ?? 0) + 1
+      await startSession({ _id: user._id, credentials: version })
+      await sessions.deleteMany({
+        userId: user._id,
+        $or: [{ credentials: { $lt: version } }, { credentials: null }],
+      })
+      return send(res, 200, { ok: true })
+    }
     if (path === 'api/progress') {
       if (!Number.isSafeInteger(body.revision)) fail(400, 'Invalid revision.')
       const r = await users.updateOne(
-        { _id: session.userId, revision: body.revision },
+        { ...identity, revision: body.revision },
         { $set: { data: validProgress(body.data), updated: new Date() }, $inc: { revision: 1 } },
       )
       if (!r.matchedCount)

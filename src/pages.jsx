@@ -15,6 +15,9 @@ import {
   Timer,
   Search,
   ScrollText,
+  Pencil,
+  Trash2,
+  Plus,
 } from 'lucide-react'
 import {
   subjects,
@@ -34,6 +37,7 @@ import {
   nameOf,
   stats,
   topicKey,
+  chapterList,
   pool,
   makeMock,
   setNumbers,
@@ -50,6 +54,7 @@ import {
   Start,
   Empty,
   Recent,
+  Modal,
 } from './ui.jsx'
 import { AnswerCard } from './test.jsx'
 function Stats({ app }) {
@@ -225,7 +230,7 @@ export function Subjects({ app, checklist }) {
                   <div className="grow">
                     <strong>{nameOf(s)}</strong>
                     <p>
-                      {progress(data, stage, s).done} / {subjects[s].topics.length} chapters
+                      {progress(data, stage, s).done} / {progress(data, stage, s).total} chapters
                     </p>
                   </div>
                   <ChevronDown size={20} />
@@ -285,21 +290,58 @@ export function Subjects({ app, checklist }) {
 }
 function Topics({ app, s }) {
   const { data, stage, exam } = app
+  const [edit, setEdit] = useState(null)
+  const chapters = chapterList(data, stage, s)
   return (
     <div className="topics">
-      {subjects[s].topics.map((t, i) => {
+      <div className="chapterIntro">
+        <span>Personalize your checklist</span>
+        <button className="link" onClick={() => setEdit({})}>
+          <Plus size={17} />
+          Add chapter
+        </button>
+      </div>
+      {edit && (
+        <ChapterDialog app={app} s={s} chapters={chapters} edit={edit} close={() => setEdit(null)} />
+      )}
+      {chapters.map(({ name: t, id: i }) => {
+        const personal = typeof i === 'string'
         const key = topicKey(exam, stage, s, i),
           complete = data.completed.includes(key),
-          n = pool(s, i).length
+          n = personal ? 0 : pool(s, i).length
         return (
           <div key={key} className="topic">
             <label>
               <input type="checkbox" checked={complete} onChange={() => app.mark(key)} />
               <span>
                 <strong>{t}</strong>
-                {topicNotes[t] && <p>{topicNotes[t]}</p>}
+                {personal ? (
+                  <p className="personalTag">Personal chapter</p>
+                ) : (
+                  topicNotes[t] && <p>{topicNotes[t]}</p>
+                )}
               </span>
             </label>
+            {personal && (
+              <div className="chapterActions">
+                <button
+                  className="iconbtn"
+                  aria-label={'Rename ' + t}
+                  title="Rename chapter"
+                  onClick={() => setEdit({ id: i, name: t })}
+                >
+                  <Pencil size={16} />
+                </button>
+                <button
+                  className="iconbtn"
+                  aria-label={'Remove ' + t}
+                  title="Remove chapter"
+                  onClick={() => setEdit({ id: i, name: t, remove: true })}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </div>
+            )}
             {n > 0 && (
               <button className="link" onClick={() => app.prepare({ kind: 'chapter', s, topic: i })}>
                 Practice <ArrowRight size={15} />
@@ -309,6 +351,89 @@ function Topics({ app, s }) {
         )
       })}
     </div>
+  )
+}
+function ChapterDialog({ app, s, chapters, edit, close }) {
+  const { exam, stage, data } = app
+  const [name, setName] = useState(edit.name || '')
+  const [error, setError] = useState('')
+  const title = edit.remove ? 'Remove chapter?' : edit.id ? 'Rename chapter' : 'Add chapter'
+  const list = data.customChapters
+  function save(e) {
+    e.preventDefault()
+    if (edit.remove) {
+      const key = topicKey(exam, stage, s, edit.id)
+      app.update({
+        customChapters: list.filter((t) => t.id !== edit.id),
+        completed: data.completed.filter((k) => k !== key),
+      })
+    } else {
+      const cleaned = name.trim().replace(/\s+/g, ' ')
+      if (!cleaned) return setError('Enter a chapter name.')
+      if (chapters.some((t) => t.id !== edit.id && t.name.toLowerCase() === cleaned.toLowerCase()))
+        return setError('This chapter already exists in this subject.')
+      const next = edit.id
+        ? list.map((t) => (t.id === edit.id ? { ...t, name: cleaned } : t))
+        : [
+            ...list,
+            {
+              exam,
+              stage,
+              subject: s,
+              name: cleaned,
+              id:
+                'custom-' +
+                Array.from(crypto.getRandomValues(new Uint8Array(16)), (x) =>
+                  x.toString(16).padStart(2, '0'),
+                ).join(''),
+            },
+          ]
+      app.update({ customChapters: next })
+    }
+    close()
+  }
+  return (
+    <Modal title={title} onClose={close}>
+      <form onSubmit={save} className="chapterForm">
+        <p>
+          {exam} · {stage} · {nameOf(s)}
+        </p>
+        {edit.remove ? (
+          <p>
+            Remove <strong>{edit.name}</strong> and its completion status from your checklist?
+          </p>
+        ) : (
+          <>
+            <label className="field">
+              Chapter name
+              <input
+                value={name}
+                maxLength={100}
+                placeholder="Enter chapter name"
+                onChange={(e) => {
+                  setName(e.target.value)
+                  setError('')
+                }}
+              />
+            </label>
+            <p>Personal chapters count towards your progress. They don’t include practice questions.</p>
+            {error && (
+              <p role="alert" className="red">
+                {error}
+              </p>
+            )}
+          </>
+        )}
+        <div className="actions">
+          <button type="button" className="btn white" onClick={close}>
+            Cancel
+          </button>
+          <button type="submit" className={'btn' + (edit.remove ? ' removeChapter' : '')}>
+            {edit.remove ? 'Remove chapter' : edit.id ? 'Save changes' : 'Add chapter'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 export function Mocks({ app }) {

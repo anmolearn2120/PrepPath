@@ -64,6 +64,7 @@ export const initial = {
   name: 'Aspirant',
   goal: 20,
   completed: [],
+  customChapters: [],
   sessions: [],
   saved: [],
   days: [],
@@ -80,9 +81,18 @@ export function load() {
   }
 }
 export const topicKey = (exam, stage, s, i) => [exam, stage, s, i].join('/')
+export function chapterList(state, stage, subject) {
+  const standard = subjects[subject].topics.map((name, id) => ({ name, id }))
+  const personal = (state.customChapters ?? []).filter(
+    (t) => t.exam === state.exam && t.stage === stage && t.subject === subject,
+  )
+  return [...personal.reverse(), ...standard]
+}
 export function progress(state, stage = stages(state.exam)[0], sub) {
   const list = sub ? [sub] : exams[state.exam].stages[stage]
-  const keys = list.flatMap((s) => subjects[s].topics.map((_, i) => topicKey(state.exam, stage, s, i)))
+  const keys = list.flatMap((s) =>
+    chapterList(state, stage, s).map(({ id }) => topicKey(state.exam, stage, s, id)),
+  )
   const total = keys.length,
     done = keys.filter((k) => state.completed.includes(k)).length
   return { total, done, pct: percent(done, total) }
@@ -360,4 +370,11 @@ export function analyse(a) {
     .sort((a, b) => b.wrong - a.wrong || a.accuracy - b.accuracy)
     .slice(0, 3)
   return { rows, weak, penalty: rows.reduce((total, r) => total + r.penalty, 0) }
+}
+
+export function questionState(a, i) {
+  const answered = a.answers[i] != null
+  if (a.flags.includes(i)) return answered ? 'both' : 'marked'
+  if (answered) return 'answered'
+  return i === a.index || Object.hasOwn(a.durations || {}, i) ? 'blank' : 'fresh'
 }
