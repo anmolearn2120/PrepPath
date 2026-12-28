@@ -1,11 +1,19 @@
 import { chromium } from 'playwright'
-import { readFileSync } from 'node:fs'
+import { createReadStream } from 'node:fs'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
 import { resolve } from 'node:path'
 import assert from 'node:assert/strict'
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
   args: ['--no-sandbox'],
 })
+const file = resolve(process.argv[2] || 'PrepPath.html')
+const local = createServer((req, res) => {
+  res.setHeader('Content-Type', 'text/html')
+  createReadStream(file).pipe(res)
+}).listen(0, '127.0.0.1')
+await once(local, 'listening')
 try {
   const page = await browser.newPage({ viewport: { width: 390, height: 880 } })
   const errors = []
@@ -13,14 +21,13 @@ try {
     errors.push(e.message)
     console.error(e.message)
   })
-  const html = readFileSync(resolve(process.argv[2] || 'PrepPath.html'))
-  const url = 'http://127.0.0.1:3337/PrepPath.html'
+  const url = 'http://127.0.0.1:' + local.address().port + '/PrepPath.html'
+  // Stream the standalone file once per navigation. No API, font or image server is available.
   await page.route('**/*', (route) =>
-    route.request().url().split('#')[0] === url
-      ? route.fulfill({ body: html, contentType: 'text/html' })
+    route.request().isNavigationRequest() && route.request().url().split('#')[0] === url
+      ? route.continue()
       : route.abort(),
   )
-  await page.context().setOffline(true)
   await page.goto(url, { timeout: 90000 })
   console.log('HTML loaded', page.url())
   await page.locator('.hero').waitFor()
@@ -43,5 +50,6 @@ try {
   assert.deepEqual(errors, [])
   console.log('Offline launch, embedded question diagrams, reload and answer persistence passed')
 } finally {
+  local.close()
   await browser.close()
 }

@@ -22,6 +22,7 @@ import {
   Bookmark,
 } from 'lucide-react'
 import { bank, papers, progress, nameOf, stats } from './engine.js'
+import { usePaper } from './archive.js'
 export const types = [
   {
     id: 'chapter',
@@ -229,6 +230,25 @@ export function Recent({ app, limit }) {
 }
 // The markup comes only from the bundled exam bank. Diagrams can be expanded for easier reading.
 export function Content({ text }) {
+  if (text.startsWith('@') && /^@[a-z0-9]+\/\d+\/[0-4]$/.test(text)) {
+    return <PaperContent refText={text} />
+  }
+  return <RichContent text={text} />
+}
+function PaperContent({ refText }) {
+  const [pid, i, j] = refText.slice(1).split('/')
+  const { rows, error, retry } = usePaper(pid)
+  if (error)
+    return j === '0' ? (
+      <button className="btn outline" onClick={retry}>
+        Reload paper
+      </button>
+    ) : (
+      <span>Unavailable</span>
+    )
+  return rows ? <RichContent text={rows[i][j]} /> : <span>Loading…</span>
+}
+function RichContent({ text }) {
   const [zoom, setZoom] = React.useState(null)
   const markup = React.useMemo(() => ({ __html: text }), [text])
   return (
@@ -239,7 +259,7 @@ export function Content({ text }) {
           if (e.target.tagName === 'IMG' && e.target.width > 110 && !e.target.closest('button.option')) {
             e.stopPropagation()
             e.preventDefault()
-            setZoom(e.target.src)
+            setZoom({ src: e.target.src, width: e.target.naturalWidth })
           }
         }}
         dangerouslySetInnerHTML={markup}
@@ -254,8 +274,14 @@ export function Content({ text }) {
             setZoom(null)
           }}
         >
-          <img src={zoom} alt="Expanded question diagram" />
-          <span>Tap to close</span>
+          <span className="zoomScroll">
+            <img
+              src={zoom.src}
+              style={{ minWidth: Math.max(400, zoom.width * 1.35) }}
+              alt="Expanded question diagram"
+            />
+          </span>
+          <span>Scroll to read · Tap to close</span>
         </span>
       )}
     </>

@@ -2531,3 +2531,29 @@ button.option .content img {
     padding: 0 6px;
   }
 }
+.zoomScroll {
+  display: block;
+  max-width: 94vw;
+  max-height: 80dvh;
+  overflow: auto;
+  background: white;
+}
+.zoomScroll img {
+  display: block;
+  max-width: none;
+  max-height: none;
+  margin: 0 auto;
+}
+.btn:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+@media (max-width: 760px) {
+  .option .content:has(img[alt^='Option ']) {
+    overflow-x: auto;
+  }
+  .option .content img[alt^='Option '] {
+    max-width: none;
+  }
+}

@@ -1,3 +1,4 @@
+import { usePaper } from './archive.js'
 import { subjects } from './syllabus.js'
 import React, { useState, useEffect } from 'react'
 import {
@@ -31,6 +32,7 @@ import {
 } from './engine.js'
 import { Modal, Content, typeName, Bar, Empty } from './ui.jsx'
 export function ConfirmTest({ app, m }) {
+  const { ready, error, retry } = usePaper(m.pid)
   const mts = m.exam === 'SSC MTS',
     first = mts && m.ids.every((id) => deduction(m, id) === 0)
   return (
@@ -72,7 +74,9 @@ export function ConfirmTest({ app, m }) {
       </ul>
       <p className="note">
         {m.kind === 'paper'
-          ? 'Archived SSC paper. Responses are scored using the key in the source PDF.'
+          ? papers[m.pid].similar
+            ? 'Reconstructed practice paper from Adda247. The questions may differ from the actual shift.'
+            : 'Archived SSC paper. Responses are scored using the key in the source PDF.'
           : m.pyqs == null
             ? 'Answer keys are included in the review.'
             : m.pyqs +
@@ -86,10 +90,16 @@ export function ConfirmTest({ app, m }) {
         <button className="btn white" onClick={app.close}>
           Cancel
         </button>
-        <button className="btn" onClick={() => app.start(m)}>
-          <Play size={15} fill="currentColor" />
-          Start test
-        </button>
+        {error ? (
+          <button className="btn" onClick={retry}>
+            Retry download
+          </button>
+        ) : (
+          <button className="btn" disabled={!ready} onClick={() => app.start(m)}>
+            <Play size={15} fill="currentColor" />
+            {ready ? 'Start test' : 'Loading paper…'}
+          </button>
+        )}
       </div>
     </Modal>
   )

@@ -2,7 +2,27 @@ import { shuffle } from './shuffle.js'
 import { practiceItems } from './practice.js'
 import archive from './questions.json' with { type: 'json' }
 import { exams, subjects, stages, short } from './syllabus.js'
+import additions from './archive.json' with { type: 'json' }
 export const papers = { ...archive }
+// Keep large diagrams out of the initial JavaScript and out of the chapter question pools.
+// The stable IDs and keys are available immediately for saved attempts and scoring.
+for (const { id, answers, ...paper } of additions) {
+  const counts = paper.tier2
+    ? { q: 30, r: 30, e: 45, g: 25, c: 20 }
+    : paper.exam === 'SSC Stenographer'
+      ? { g: 50, r: 50, e: 100 }
+      : exams[paper.exam].counts
+  const sections = Object.entries(counts).flatMap(([s, n]) =>
+    Array(n).fill(s === 'civil' && paper.branch ? paper.branch : s),
+  )
+  const items = [...answers].map((answer, i) => [
+    sections[i],
+    -1,
+    Number(answer),
+    ...[0, 1, 2, 3, 4].map((j) => '@' + id + '/' + i + '/' + j),
+  ])
+  papers[id] = { ...paper, full: true, external: true, items }
+}
 for (const [key, items] of Object.entries(practiceItems())) {
   papers['drill_' + key] = {
     exam: 'PrepPath',
@@ -18,7 +38,7 @@ for (const [pid, p] of Object.entries(papers)) {
   p.ids = p.items.map(([subject, topic, answer, text, ...options], i) => {
     const id = pid + '-' + i
     bank[id] = { subject, topic, answer, text, options, pid, id }
-    ;(pools[subject] ??= []).push(id)
+    if (!p.external) (pools[subject] ??= []).push(id)
     return id
   })
 }
@@ -128,6 +148,11 @@ export function makeMock(
   { kind = 'full', s, topic, number = 1, pid, branch = 'civil', tier2 = false } = {},
 ) {
   const config = exams[exam]
+  const paper = kind === 'paper' ? papers[pid] : null
+  if (paper) {
+    tier2 = !!paper.tier2
+    branch = paper.branch || branch
+  }
   const isFull = kind === 'full' || kind === 'paper'
   let title,
     time = config.time,
@@ -146,7 +171,8 @@ export function makeMock(
     ids = p.ids
     title = paperName(pid)
     source = p.source
-    if (exam === 'SSC CPO') time = 120
+    timed = tier2 || !!paper.timed
+    if (exam === 'SSC CPO' && ids.length === 200) time = 120
   } else if (kind === 'full') {
     title =
       (tier2
@@ -185,7 +211,7 @@ export function makeMock(
   })
   return {
     exam,
-    pyqs: ids.filter((id) => papers[bank[id].pid].source).length,
+    pyqs: paper?.similar ? 0 : ids.filter((id) => papers[bank[id].pid].source).length,
     kind,
     title,
     time,

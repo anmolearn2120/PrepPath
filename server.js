@@ -14,6 +14,7 @@ const mime = {
   jpg: 'image/jpeg',
   svg: 'image/svg+xml',
   webp: 'image/webp',
+  json: 'application/json',
 }
 const bundles = new Map()
 const port = Number(process.env.PORT || 3000)
@@ -27,15 +28,16 @@ createServer(async (req, res) => {
       return
     }
     let path = new URL(req.url, 'http://localhost').pathname.slice(1) || 'index.html'
-    if (!/^(?:(?:assets|figures)\/)?[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(path)) throw Error()
+    if (!/^(?:(?:assets|figures|papers)\/)?[A-Za-z0-9_-]+\.[a-z0-9]+$/.test(path)) throw Error()
     const ext = path.split('.').pop()
-    const compress = /^(css|js|html|svg)$/.test(ext) && req.headers['accept-encoding']?.includes('gzip')
+    const compress =
+      /^(css|js|html|svg|json)$/.test(ext) && req.headers['accept-encoding']?.includes('gzip')
     let buffer = compress && bundles.get(path)
     if (!buffer) {
       buffer = await readFile(root + path)
       if (compress) {
         buffer = gzipSync(buffer)
-        bundles.set(path, buffer)
+        if (path.startsWith('assets/')) bundles.set(path, buffer)
       }
     }
     res.writeHead(200, {

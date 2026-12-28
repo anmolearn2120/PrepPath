@@ -27,30 +27,33 @@ Open [PrepPath](http://localhost:3000). See the [deployment and test guide](DEPL
 
 - 177 chapter mocks and 18 sectional mocks across Tier I and Tier II objective subjects.
 - Every Tier I chapter set includes previous-year questions. The instructions display the number of PYQs before the test. Original exercises supplement smaller archives. Some specialist sets consist entirely of original exercises.
-- Three mixed Tier I full mocks, one Tier II Paper I objective mock and 28 complete Tier I past papers. Archived CGL papers have 100 questions each with their original shift and PDF answer key.
+- Three mixed Tier I full mocks, one Tier II Paper I objective mock and 82 past papers. The archive has 81 Tier I papers, including 53 shifts from 2026, and the 150 objective questions from the 2025 Tier II Paper I held on 19 January 2026.
+- Open **Mock Tests → Previous year papers** and select an exam year. The year is the exam cycle. Pick **Similar papers** for 44 additional reconstructed CGL Tier I sets from September 2025. These are counted separately from past papers. The app includes one version per shift. Some JE questions are in Hindi in the source PDFs.
 
 ## Scope and sources
 
 The syllabus is an English-language study checklist grouped into study topics, with links to the corresponding syllabus guides. Selection Post has level tabs. Delhi Police has Constable, Driver, Head Constable and AWO/TPO checklists. Test coverage focuses on first-stage objective papers and the Constable (Executive) exam for Delhi Police. Skill, descriptive and physical tests have checklists. Some specialist or later-stage topics have no dedicated question bank.
 
-The [CGL 2026 notice, mirrored by CareerPower](https://www.careerpower.in/blog/wp-content/uploads/2026/10/13174236/Notice_of_adv_cgl.pdf) describes the scheme and syllabus in sections 13.8–13.11. CGL Tier I mixed mocks use four 15-minute sections. The Tier II Paper I practice set uses the five objective sections, with 30, 30, 40, 20 and 15 minutes respectively. Its raw practice total includes the qualifying computer test and excludes DEST. Scores are unnormalised.
+The [CGL 2026 notice, mirrored by CareerPower](https://www.careerpower.in/blog/wp-content/uploads/2026/10/13174236/Notice_of_adv_cgl.pdf) describes the scheme and syllabus in sections 13.8–13.11. CGL Tier I mixed mocks and 2026 papers use four 15-minute sections. The Tier II Paper I practice set uses the five objective sections, with 30, 30, 40, 20 and 15 minutes respectively. Its raw practice total includes the qualifying computer test and excludes DEST. Scores are unnormalised.
 
 The archive uses answer keys printed in publicly available exam PDFs from CareerPower, Adda247 and Testbook. Some figures and formulae are images. The checks verify the structure of each key. An independent review of every solution and later revision is outside the scope of these checks. The two incomplete JE Mechanical PDFs contribute only selected questions to the practice pool. Exam notices and answer keys can change. Confirm current rules at [SSC](https://ssc.gov.in/).
 
 | Exam | Complete papers | Years |
 | --- | ---: | --- |
-| CGL | 28 | 2022, 2023, 2024 |
+| CGL | 82 | 2022, 2023, 2024, 2025, 2026 |
 | CHSL | 3 | 2024 |
-| JE, Civil and Electrical | 2 | 2024 |
+| JE, Civil, Electrical and Mechanical | 13 | 2024, 2026 |
 | MTS | 1 | 2024 |
-| CPO | 1 | 2024 |
-| GD, English option | 1 | 2024 |
-| Stenographer | 1 | 2024 |
+| CPO | 13 | 2024, 2026 |
+| GD, English option | 55 | 2024, 2025, 2026 |
+| Stenographer | 10 | 2024, 2025 |
 | Combined Hindi Translators (JHT) | 1 | 2024 |
 | Selection Post, graduate | 1 | 2024 |
 | Delhi Police Constable | 3 | 2023 |
 
-See the [source index](SOURCES.md) for all 42 full papers and the additional partial sources. The bank in `src/questions.json` contains 4,854 entries. Original exercises are generated deterministically by `src/practice.js` and `src/concepts.js`. Each paper includes the source URL and an ordered list of questions, with a subject key, chapter index, zero-based correct option, prompt and four choices. A chapter index of -1 keeps a question in subject or paper practice only. Embedded markup is trusted build-time content. Sanitize any external imports before adding them. Keep existing IDs and item order stable for saved attempts.
+See the [source index](SOURCES.md) for all 182 past papers and the other practice sources. The 2025 and 2026 archive in `src/archive.json` indexes 140 past papers with 14,970 questions and 44 similar papers with 4,400 questions. Their text and diagrams live in `public/papers`. Each payload loads on demand before the timer starts. The full-paper imports have subject-level analysis and question timings. Weak-chapter analysis uses only bank entries with chapter tags.
+
+The original bank in `src/questions.json` contains 4,854 entries. Original exercises are generated deterministically by `src/practice.js` and `src/concepts.js`. Each paper includes the source URL and an ordered list of questions, with a subject key, chapter index, zero-based correct option, prompt and four choices. A chapter index of -1 keeps a question in subject or paper practice only. Embedded markup is trusted build-time content. Sanitize any external imports before adding them. Keep existing IDs and item order stable for saved attempts.
 
 ## Development
 

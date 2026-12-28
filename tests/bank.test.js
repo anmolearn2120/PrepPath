@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync } from 'node:fs'
+import { validatePaper } from '../src/archive.js'
+import { existsSync, readFileSync } from 'node:fs'
 import {
   bank,
   papers,
@@ -36,7 +37,11 @@ test('Every listed paper has full length and scores correctly with all correct o
     const a = begin(makeMock(paper.exam, { kind: 'paper', pid }))
     assert.equal(
       a.ids.length,
-      paper.exam === 'SSC CPO' ? 200 : Object.values(exams[paper.exam].counts).reduce((a, b) => a + b),
+      paper.tier2
+        ? 150
+        : paper.exam === 'SSC CPO' && !paper.external
+          ? 200
+          : Object.values(exams[paper.exam].counts).reduce((a, b) => a + b),
     )
     assert.equal(finish(a).skipped, a.ids.length)
     assert.equal(finish(a).score, 0)
@@ -148,11 +153,13 @@ test('All numbered sets contain exactly 25 distinct questions and do not repeat 
     if (exam === 'SSC CGL') assert.deepEqual([chapters, sectionals], [177, 18])
   }
 })
-test('28 distinct CGL shifts, 100 questions and four complete sections each', () => {
-  const papersList = Object.values(papers).filter((p) => p.full && p.exam === 'SSC CGL')
-  assert.equal(papersList.length, 28)
-  assert.equal(new Set(papersList.map((p) => p.title)).size, 28)
-  assert.equal(new Set(papersList.map((p) => p.source)).size, 28)
+test('CGL Tier I shifts have distinct sources and four complete sections each', () => {
+  const papersList = Object.values(papers).filter(
+    (p) => p.full && p.exam === 'SSC CGL' && !p.tier2 && !p.similar,
+  )
+  assert.equal(papersList.length, 81)
+  assert.equal(new Set(papersList.map((p) => p.title)).size, papersList.length)
+  assert.equal(new Set(papersList.map((p) => p.source)).size, papersList.length)
   for (const p of papersList) {
     assert.match(p.source, /^https:\/\//)
     for (const s of ['q', 'r', 'e', 'g'])
@@ -184,4 +191,53 @@ test('Mock analysis records revisits, ends on the deadline, charges actual penal
   b = nextSection(b, 900000)
   assert.equal(b.durations[0], 900000)
   assert.equal(finish(b, 905000).durations[25], 5000)
+})
+
+test('Archived full papers have complete payloads, matching keys and valid local images', () => {
+  const imported = Object.entries(papers).filter(([, p]) => p.external)
+  const sources = new Set()
+  for (const [pid, p] of imported) {
+    const rows = JSON.parse(readFileSync('public/papers/' + pid + '.json', 'utf8'))
+    validatePaper(pid, rows)
+    assert.ok(!sources.has(p.source), p.source)
+    sources.add(p.source)
+    assert.match(p.source, /^https:\/\//)
+    const mock = makeMock(p.exam, { kind: 'paper', pid })
+    assert.equal(mock.pyqs, p.similar ? 0 : rows.length)
+    for (const [i, row] of rows.entries()) {
+      assert.equal(new Set(row.slice(1)).size, 4, pid + ' Q' + (i + 1))
+      assert.ok(row[bank[mock.ids[i]].answer + 1])
+      for (const text of row) {
+        assert.doesNotMatch(
+          text,
+          /Chosen Option|Correct Answer: [A-D]|Candidate Name|Roll Number|Question ID :|Sol: /,
+        )
+        for (const [, raw] of text.matchAll(/base64,([^"]+)"/g)) {
+          const bytes = Buffer.from(raw, 'base64')
+          assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
+          assert.equal(bytes.readUInt32LE(4) + 8, bytes.length)
+        }
+      }
+    }
+  }
+  assert.equal(imported.filter(([, p]) => p.similar).length, 44)
+})
+test('Current CGL archive uses the exam cycle, timed sections and the Tier II key', () => {
+  const latest = makeMock('SSC CGL', { kind: 'paper', pid: 'c261028s3' })
+  assert.equal(latest.timed, true)
+  assert.deepEqual(
+    latest.sections.map((s) => s.minutes),
+    [15, 15, 15, 15],
+  )
+  const second = makeMock('SSC CGL', { kind: 'paper', pid: 'c260119t2' })
+  assert.equal(second.tier2, true)
+  assert.equal(papers[second.pid].cycle, 2025)
+  assert.deepEqual(
+    second.sections.map((s) => s.minutes),
+    [30, 30, 40, 20, 15],
+  )
+  assert.deepEqual([second.time, second.plus, second.minus], [135, 3, 1])
+  const attempt = begin(second)
+  attempt.answers[0] = 3
+  assert.equal(finish(attempt).score, 3)
 })

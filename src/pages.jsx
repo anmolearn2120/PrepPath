@@ -315,13 +315,19 @@ export function Mocks({ app }) {
   const { exam, kind, filter, setFilter, data } = app
   const [search, setSearch] = useState('')
   const opts = allSubjects(exam).filter((s) => pool(s).length)
-  const filterList = Object.entries(papers)
+  const [year, setYear] = useState('')
+  const [similar, setSimilar] = useState(false)
+  const archive = Object.entries(papers)
     .filter(([, p]) => p.exam === exam && p.full)
     .sort(
       ([, a], [, b]) =>
         Date.parse(b.title.split(' · ')[0]) - Date.parse(a.title.split(' · ')[0]) ||
         a.title.localeCompare(b.title),
     )
+  const cycle = (p) => String(p.cycle || p.title.match(/20\d\d/)?.[0])
+  const byType = archive.filter(([, p]) => !!p.similar === similar)
+  const years = [...new Set(byType.map(([, p]) => cycle(p)))].sort().reverse()
+  const filterList = byType.filter(([, p]) => !year || year === cycle(p))
   const cfg = exams[exam]
   const type = types.find((t) => t.id === kind)
   const list =
@@ -372,6 +378,8 @@ export function Mocks({ app }) {
             key={t.id}
             className={'panel' + (kind === t.id ? ' selected' : '')}
             onClick={() => {
+              setYear('')
+              setSimilar(false)
               app.mocks(t.id)
               setSearch('')
             }}
@@ -384,12 +392,40 @@ export function Mocks({ app }) {
       <section className="panel mockPanel">
         <div className="between wrap">
           <h2>
-            {type.name}{' '}
+            {kind === 'paper' && similar ? 'Similar papers' : type.name}{' '}
             <span className="countPill">
-              {list.reduce((n, o) => n + (o.s ? setNumbers(o.s).length : 1), 0)}
+              {kind === 'paper'
+                ? filtered.length
+                : list.reduce((n, o) => n + (o.s ? setNumbers(o.s).length : 1), 0)}
             </span>
           </h2>
           <div className="filters">
+            {kind === 'paper' && (
+              <>
+                {archive.some(([, p]) => p.similar) && (
+                  <select
+                    aria-label="Paper type"
+                    value={similar ? 'similar' : 'past'}
+                    onChange={(e) => {
+                      setSimilar(e.target.value === 'similar')
+                      setYear('')
+                      setSearch('')
+                    }}
+                  >
+                    <option value="past">Past papers</option>
+                    <option value="similar">Similar papers</option>
+                  </select>
+                )}
+                <select aria-label="Exam year" value={year} onChange={(e) => setYear(e.target.value)}>
+                  <option value="">All years</option>
+                  {years.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </>
+            )}
             {kind === 'chapter' && (
               <select
                 aria-label="Subject"
@@ -434,7 +470,11 @@ export function Mocks({ app }) {
         </div>
         <p className="hint">
           {kind === 'paper'
-            ? 'Archived papers with their original marking and timing.'
+            ? similar
+              ? 'Adda247 practice sets based on the 2025 shifts. Questions may differ from the actual exam.'
+              : exam === 'SSC CGL'
+                ? 'Filter by exam cycle. The 2025 Tier II paper was held in January 2026. For 2025 Tier I practice, select Similar papers.'
+                : 'Timed papers with answer keys. Open a source PDF from your review after submission.'
             : kind === 'full'
               ? exam === 'SSC CGL'
                 ? 'Practice sets use previous SSC questions and sectional timing. Tier II covers the objective sections of Paper I.'
