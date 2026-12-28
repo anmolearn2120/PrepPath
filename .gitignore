@@ -1,0 +1,11 @@
+node_modules/
+dist/
+PrepPath.html
+test-results/
+.env
+.env.*
+!.env.example
+.data/
+.vercel/
+*.log
+.DS_Store
