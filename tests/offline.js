@@ -1,0 +1,47 @@
+import { chromium } from 'playwright'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import assert from 'node:assert/strict'
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM || '/usr/bin/chromium',
+  args: ['--no-sandbox'],
+})
+try {
+  const page = await browser.newPage({ viewport: { width: 390, height: 880 } })
+  const errors = []
+  page.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.error(e.message)
+  })
+  const html = readFileSync(resolve(process.argv[2] || 'PrepPath.html'))
+  const url = 'http://127.0.0.1:3337/PrepPath.html'
+  await page.route('**/*', (route) =>
+    route.request().url().split('#')[0] === url
+      ? route.fulfill({ body: html, contentType: 'text/html' })
+      : route.abort(),
+  )
+  await page.context().setOffline(true)
+  await page.goto(url, { timeout: 90000 })
+  console.log('HTML loaded', page.url())
+  await page.locator('.hero').waitFor()
+  assert.ok(
+    await page.evaluate(() => [...document.images].every((i) => i.complete && i.naturalWidth > 0)),
+  )
+  await page.getByText('Previous year papers', { exact: true }).click()
+  await page.locator('.testLine .btn').first().click()
+  await page.getByRole('button', { name: 'Start test' }).click()
+  await page.getByRole('button', { name: 'Questions', exact: true }).click()
+  await page.getByRole('button', { name: 'Question 4', exact: true }).click()
+  await page.locator('.content img').first().waitFor()
+  await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
+  assert.ok(await page.evaluate(() => [...document.images].every((i) => i.naturalWidth > 0)))
+  await page.locator('.option').nth(1).click()
+  await page.locator('.picked').waitFor({ timeout: 5000 })
+  console.log('Answer selected')
+  await page.reload({ timeout: 90000 })
+  await page.locator('.picked').waitFor()
+  assert.deepEqual(errors, [])
+  console.log('Offline launch, embedded question diagrams, reload and answer persistence passed')
+} finally {
+  await browser.close()
+}

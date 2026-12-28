@@ -1,6 +1,6 @@
 # PrepPath deployment
 
-Deploy when the checkout contains the React source, question bank, public figures, Node server, package.json and package-lock.json. The configuration files alone cannot run the app.
+Use the repository root for both services. Render serves the Node API. Vercel serves the Vite build and forwards API requests to Render.
 
 ## Run locally
 
